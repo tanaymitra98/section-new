@@ -1,0 +1,585 @@
+{% extends "base.html" %}
+
+{% block title %}Track Simulation - Weather-Aware Train Track Allocation{% endblock %}
+
+{% block content %}
+<div class="container-fluid mt-4">
+    <!-- Header -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-route fa-3x me-3" style="color: #6C63FF;"></i>
+                    <div>
+                        <h1 class="mb-1">Real-time Track Simulation</h1>
+                        <p class="text-muted mb-0">Live visualization of train movements and track status</p>
+                    </div>
+                </div>
+                <div>
+                    <button class="btn btn-success me-2" onclick="startSimulation()">
+                        <i class="fas fa-play me-2"></i>Start Simulation
+                    </button>
+                    <button class="btn btn-warning me-2" onclick="pauseSimulation()" disabled>
+                        <i class="fas fa-pause me-2"></i>Pause
+                    </button>
+                    <button class="btn btn-danger" onclick="resetSimulation()">
+                        <i class="fas fa-redo me-2"></i>Reset
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Main Visualization -->
+        <div class="col-lg-9">
+            <div class="card">
+                <div class="card-body p-1">
+                    <div id="track-visualization"></div>
+                </div>
+            </div>
+
+            <!-- Control Panel -->
+            <div class="card mt-3">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-sliders-h me-2"></i>Simulation Controls</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <label for="speed-control" class="form-label">Simulation Speed</label>
+                            <input type="range" class="form-range" id="speed-control" 
+                                   min="0.5" max="3" step="0.5" value="1"
+                                   onchange="updateSpeed(this.value)">
+                            <small class="text-muted">Speed: <span id="speed-value">1.0</span>x</small>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Simulation Time</label>
+                            <h4 class="text-primary"><span id="sim-time">00:00:00</span></h4>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Active Trains</label>
+                            <h4 class="text-success"><span id="active-trains">0</span></h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Side Panel -->
+        <div class="col-lg-3">
+            <!-- Add Train Panel -->
+            <div class="card mb-3">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-plus-circle me-2"></i>Add New Train</h6>
+                </div>
+                <div class="card-body">
+                    <form id="add-train-form">
+                        <div class="mb-2">
+                            <label for="new-train-id" class="form-label small">Train ID</label>
+                            <input type="text" class="form-control form-control-sm" id="new-train-id" 
+                                   value="EXP001">
+                        </div>
+                        <div class="mb-2">
+                            <label for="new-train-type" class="form-label small">Train Type</label>
+                            <select class="form-select form-select-sm" id="new-train-type">
+                                <option value="express">Express</option>
+                                <option value="passenger">Passenger</option>
+                                <option value="local">Local</option>
+                                <option value="goods">Goods</option>
+                                <option value="freight">Freight</option>
+                            </select>
+                        </div>
+                        <div class="mb-2">
+                            <label for="new-train-priority" class="form-label small">Priority</label>
+                            <input type="number" class="form-control form-control-sm" id="new-train-priority" 
+                                   min="1" max="5" value="3">
+                        </div>
+                        <button type="submit" class="btn btn-success btn-sm w-100">
+                            <i class="fas fa-train me-2"></i>Add to Simulation
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Track Status Summary -->
+            <div class="card mb-3">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Track Status Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6>Main IN Tracks</h6>
+                        <div class="row" id="main-in-status">
+                            <div class="col-3" data-track="0">
+                                <div class="badge bg-success w-100">0</div>
+                            </div>
+                            <div class="col-3" data-track="1">
+                                <div class="badge bg-success w-100">1</div>
+                            </div>
+                            <div class="col-3" data-track="2">
+                                <div class="badge bg-success w-100">2</div>
+                            </div>
+                            <div class="col-3" data-track="3">
+                                <div class="badge bg-success w-100">3</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6>Main OUT Tracks</h6>
+                        <div class="row g-1" id="main-out-status">
+                            {% for i in range(12) %}
+                            <div class="col-2" data-track="{{ i }}">
+                                <div class="badge bg-success w-100 small">{{ i }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6>Loop Tracks</h6>
+                        <div class="row g-1" id="loop-status">
+                            {% for i in range(14) %}
+                            <div class="col-2" data-track="{{ i }}">
+                                <div class="badge bg-success w-100 small">{{ i }}</div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Train Queue -->
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-list me-2"></i>Train Queue</h6>
+                </div>
+                <div class="card-body" style="max-height: 300px; overflow-y: auto;">
+                    <div id="train-queue">
+                        <p class="text-muted small mb-0">No trains in queue</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Event Log -->
+    <div class="row mt-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="fas fa-history me-2"></i>Event Log</h6>
+                </div>
+                <div class="card-body" style="max-height: 200px; overflow-y: auto;">
+                    <div id="event-log">
+                        <div class="text-muted small">Simulation not started</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if chart %}
+<script>
+    // Initial track visualization
+    var chartData = {{ chart|safe }};
+    Plotly.newPlot('track-visualization', chartData.data, chartData.layout, {
+        responsive: true,
+        displayModeBar: false
+    });
+</script>
+{% endif %}
+
+<script>
+// Global variables
+let simulator = {
+    running: false,
+    paused: false,
+    speed: 1.0,
+    timeStep: 0,
+    interval: null,
+    trains: {},
+    trackStatus: {
+        main_in: {},
+        main_out: {},
+        loop: {}
+    }
+};
+
+// Start simulation
+function startSimulation() {
+    if (simulator.running) return;
+    
+    simulator.running = true;
+    simulator.paused = false;
+    
+    // Update buttons
+    document.querySelector('button[onclick="startSimulation()"]').disabled = true;
+    document.querySelector('button[onclick="pauseSimulation()"]').disabled = false;
+    
+    // Log event
+    addEventLog('Simulation started', 'success');
+    
+    // Start simulation loop
+    simulator.interval = setInterval(updateSimulation, 1000 / simulator.speed);
+}
+
+// Pause simulation
+function pauseSimulation() {
+    if (!simulator.running) return;
+    
+    simulator.paused = !simulator.paused;
+    
+    if (simulator.paused) {
+        clearInterval(simulator.interval);
+        addEventLog('Simulation paused', 'warning');
+        document.querySelector('button[onclick="pauseSimulation()"]').innerHTML = 
+            '<i class="fas fa-play me-2"></i>Resume';
+    } else {
+        simulator.interval = setInterval(updateSimulation, 1000 / simulator.speed);
+        addEventLog('Simulation resumed', 'info');
+        document.querySelector('button[onclick="pauseSimulation()"]').innerHTML = 
+            '<i class="fas fa-pause me-2"></i>Pause';
+    }
+}
+
+// Reset simulation
+function resetSimulation() {
+    clearInterval(simulator.interval);
+    
+    simulator.running = false;
+    simulator.paused = false;
+    simulator.timeStep = 0;
+    simulator.trains = {};
+    simulator.trackStatus = {
+        main_in: {},
+        main_out: {},
+        loop: {}
+    };
+    
+    // Reset UI
+    document.querySelector('button[onclick="startSimulation()"]').disabled = false;
+    document.querySelector('button[onclick="pauseSimulation()"]').disabled = true;
+    document.getElementById('sim-time').textContent = '00:00:00';
+    document.getElementById('active-trains').textContent = '0';
+    
+    // Reset track status display
+    updateTrackStatusDisplay();
+    
+    // Clear logs
+    document.getElementById('event-log').innerHTML = '<div class="text-muted small">Simulation reset</div>';
+    document.getElementById('train-queue').innerHTML = '<p class="text-muted small mb-0">No trains in queue</p>';
+    
+    addEventLog('Simulation reset', 'danger');
+    
+    // Reload visualization
+    loadTrackVisualization();
+}
+
+// Update simulation
+function updateSimulation() {
+    if (simulator.paused) return;
+    
+    simulator.timeStep++;
+    
+    // Update time display
+    updateTimeDisplay();
+    
+    // Get current state from server (in production)
+    // For demo, we'll simulate locally
+    simulateTrainMovement();
+    
+    // Update visualization
+    updateVisualization();
+    
+    // Update status display
+    updateTrackStatusDisplay();
+}
+
+// Simulate train movement
+function simulateTrainMovement() {
+    // Process existing trains
+    for (let trainId in simulator.trains) {
+        let train = simulator.trains[trainId];
+        train.progress = (train.progress || 0) + 10 * simulator.speed;
+        
+        if (train.progress >= 100) {
+            // Move to next track
+            moveTrainToNextTrack(trainId);
+        } else if (train.progress >= 50 && train.status === 'entering') {
+            // Train fully on track
+            train.status = 'occupied';
+            updateTrackStatus(train.currentTrack, train.currentTrackNum, 'occupied', trainId);
+        }
+    }
+    
+    // Update active train count
+    document.getElementById('active-trains').textContent = Object.keys(simulator.trains).length;
+}
+
+// Move train to next track
+function moveTrainToNextTrack(trainId) {
+    let train = simulator.trains[trainId];
+    let current = train.currentTrack;
+    
+    // Clear current track
+    updateTrackStatus(current, train.currentTrackNum, 'available', null);
+    
+    // Determine next track based on allocation
+    if (current === 'main_in' && train.allocation.main_out !== null) {
+        train.currentTrack = 'main_out';
+        train.currentTrackNum = train.allocation.main_out;
+        train.progress = 0;
+        train.status = 'entering';
+        updateTrackStatus('main_out', train.allocation.main_out, 'entering', trainId);
+        addEventLog(`Train ${trainId} moved to Main OUT track ${train.allocation.main_out}`, 'info');
+    } else if (current === 'main_in' && train.allocation.loop !== null) {
+        train.currentTrack = 'loop';
+        train.currentTrackNum = train.allocation.loop;
+        train.progress = 0;
+        train.status = 'entering';
+        updateTrackStatus('loop', train.allocation.loop, 'entering', trainId);
+        addEventLog(`Train ${trainId} moved to Loop track ${train.allocation.loop}`, 'info');
+    } else {
+        // Train exits system
+        delete simulator.trains[trainId];
+        addEventLog(`Train ${trainId} exited the system`, 'success');
+    }
+}
+
+// Update track status
+function updateTrackStatus(trackType, trackNum, status, trainId) {
+    if (!simulator.trackStatus[trackType]) {
+        simulator.trackStatus[trackType] = {};
+    }
+    
+    if (status === 'available') {
+        delete simulator.trackStatus[trackType][trackNum];
+    } else {
+        simulator.trackStatus[trackType][trackNum] = {
+            status: status,
+            train_id: trainId
+        };
+    }
+}
+
+// Update track status display
+function updateTrackStatusDisplay() {
+    // Update Main IN tracks
+    for (let i = 0; i < 4; i++) {
+        let status = simulator.trackStatus.main_in[i];
+        let element = document.querySelector(`#main-in-status [data-track="${i}"] .badge`);
+        if (element) {
+            if (!status) {
+                element.className = 'badge bg-success w-100';
+            } else if (status.status === 'occupied') {
+                element.className = 'badge bg-danger w-100';
+            } else if (status.status === 'entering') {
+                element.className = 'badge bg-warning w-100';
+            }
+        }
+    }
+    
+    // Update Main OUT tracks
+    for (let i = 0; i < 12; i++) {
+        let status = simulator.trackStatus.main_out[i];
+        let element = document.querySelector(`#main-out-status [data-track="${i}"] .badge`);
+        if (element) {
+            if (!status) {
+                element.className = 'badge bg-success w-100 small';
+            } else if (status.status === 'occupied') {
+                element.className = 'badge bg-danger w-100 small';
+            } else if (status.status === 'entering') {
+                element.className = 'badge bg-warning w-100 small';
+            }
+        }
+    }
+    
+    // Update Loop tracks
+    for (let i = 0; i < 14; i++) {
+        let status = simulator.trackStatus.loop[i];
+        let element = document.querySelector(`#loop-status [data-track="${i}"] .badge`);
+        if (element) {
+            if (!status) {
+                element.className = 'badge bg-success w-100 small';
+            } else if (status.status === 'occupied') {
+                element.className = 'badge bg-danger w-100 small';
+            } else if (status.status === 'entering') {
+                element.className = 'badge bg-warning w-100 small';
+            }
+        }
+    }
+}
+
+// Update visualization
+function updateVisualization() {
+    // This would update the Plotly chart with new track status
+    // For now, we'll keep the static visualization
+    // In production, you'd fetch new data and update the plot
+}
+
+// Update speed
+function updateSpeed(value) {
+    simulator.speed = parseFloat(value);
+    document.getElementById('speed-value').textContent = value;
+    
+    if (simulator.running && !simulator.paused) {
+        clearInterval(simulator.interval);
+        simulator.interval = setInterval(updateSimulation, 1000 / simulator.speed);
+    }
+}
+
+// Update time display
+function updateTimeDisplay() {
+    let hours = Math.floor(simulator.timeStep / 3600);
+    let minutes = Math.floor((simulator.timeStep % 3600) / 60);
+    let seconds = simulator.timeStep % 60;
+    
+    let timeStr = 
+        hours.toString().padStart(2, '0') + ':' +
+        minutes.toString().padStart(2, '0') + ':' +
+        seconds.toString().padStart(2, '0');
+    
+    document.getElementById('sim-time').textContent = timeStr;
+}
+
+// Add event to log
+function addEventLog(message, type) {
+    let logDiv = document.getElementById('event-log');
+    let timestamp = new Date().toLocaleTimeString();
+    
+    let badgeClass = 'secondary';
+    if (type === 'success') badgeClass = 'success';
+    else if (type === 'warning') badgeClass = 'warning';
+    else if (type === 'danger') badgeClass = 'danger';
+    else if (type === 'info') badgeClass = 'info';
+    
+    let logEntry = `
+        <div class="mb-1">
+            <span class="badge bg-${badgeClass} me-2">${timestamp}</span>
+            <span class="small">${message}</span>
+        </div>
+    `;
+    
+    logDiv.insertAdjacentHTML('afterbegin', logEntry);
+    
+    // Keep only last 20 entries
+    while (logDiv.children.length > 20) {
+        logDiv.removeChild(logDiv.lastChild);
+    }
+}
+
+// Load track visualization
+function loadTrackVisualization() {
+    fetch('/api/simulation/state')
+        .then(response => response.json())
+        .then(data => {
+            // Update local state
+            for (let trackType in data) {
+                for (let trackNum in data[trackType]) {
+                    if (data[trackType][trackNum].train_id) {
+                        simulator.trackStatus[trackType][trackNum] = data[trackType][trackNum];
+                    }
+                }
+            }
+            updateTrackStatusDisplay();
+        })
+        .catch(error => {
+            console.error('Error loading track state:', error);
+        });
+}
+
+// Add train form submission
+document.getElementById('add-train-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    let trainId = document.getElementById('new-train-id').value;
+    let trainType = document.getElementById('new-train-type').value;
+    let priority = parseInt(document.getElementById('new-train-priority').value);
+    
+    // Get prediction for track allocation
+    fetch('/api/predict', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            train_id: trainId,
+            train_type: trainType,
+            priority: priority,
+            speed_kmph: 100,
+            length_km: 400,
+            dwell_time_min: 10,
+            headway_buffer_min: 5
+        })
+    })
+    .then(response => response.json())
+    .then(result => {
+        // Add train to simulation
+        let allocation = result.recommended_allocation;
+        
+        // Find available main_in track
+        let entryTrack = null;
+        for (let i = 0; i < 4; i++) {
+            if (!simulator.trackStatus.main_in[i]) {
+                entryTrack = i;
+                break;
+            }
+        }
+        
+        if (entryTrack !== null) {
+            // Add train to simulator
+            simulator.trains[trainId] = {
+                id: trainId,
+                type: trainType,
+                priority: priority,
+                currentTrack: 'main_in',
+                currentTrackNum: entryTrack,
+                allocation: allocation,
+                status: 'entering',
+                progress: 0
+            };
+            
+            // Update track status
+            updateTrackStatus('main_in', entryTrack, 'entering', trainId);
+            
+            // Update display
+            updateTrackStatusDisplay();
+            
+            // Add to queue display
+            let queueDiv = document.getElementById('train-queue');
+            if (queueDiv.querySelector('.text-muted')) {
+                queueDiv.innerHTML = '';
+            }
+            queueDiv.insertAdjacentHTML('afterbegin', `
+                <div class="d-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded">
+                    <span class="small"><strong>${trainId}</strong> (${trainType})</span>
+                    <span class="badge bg-primary">Track ${entryTrack}</span>
+                </div>
+            `);
+            
+            // Log event
+            addEventLog(`Train ${trainId} entered on Main IN track ${entryTrack}`, 'success');
+            
+            // Reset form
+            document.getElementById('new-train-id').value = 'EXP' + Math.floor(Math.random() * 1000);
+        } else {
+            addEventLog(`No available entry tracks for train ${trainId}`, 'danger');
+        }
+    })
+    .catch(error => {
+        console.error('Error adding train:', error);
+        addEventLog('Error adding train to simulation', 'danger');
+    });
+});
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', function() {
+    loadTrackVisualization();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Train Prediction - Weather-Aware Train Track Allocation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-train train-icon fa-3x me-3"></i>
+                <div>
+                    <h1 class="mb-1">Single Train Track Allocation</h1>
+                    <p class="text-muted mb-0">Get optimal track allocation recommendations for individual trains</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Form Section -->
+        <div class="col-md-8">
+            <div class="form-section">
+                <h4 class="mb-4">
+                    <i class="fas fa-edit me-2"></i>Train Details
+                </h4>
+                
+                <form method="POST" action="{{ url_for('predict_single') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row">
+                        <!-- Basic Information -->
+                        <div class="col-md-6 mb-3">
+                            <label for="train_id" class="form-label">
+                                <i class="fas fa-tag me-1"></i>{{ form.train_id.label.text }}
+                            </label>
+                            {{ form.train_id(class="form-control", placeholder="e.g., EXP001, PASS123") }}
+                            {% if form.train_id.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.train_id.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="train_type" class="form-label">
+                                <i class="fas fa-train me-1"></i>{{ form.train_type.label.text }}
+                            </label>
+                            {{ form.train_type(class="form-select") }}
+                            {% if form.train_type.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.train_type.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="priority" class="form-label">
+                                <i class="fas fa-exclamation-circle me-1"></i>{{ form.priority.label.text }}
+                            </label>
+                            {{ form.priority(class="form-control", min="1", max="5") }}
+                            <small class="form-text text-muted">1 = Lowest, 5 = Highest Priority</small>
+                            {% if form.priority.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.priority.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="arrival_time" class="form-label">
+                                <i class="fas fa-clock me-1"></i>{{ form.arrival_time.label.text }}
+                            </label>
+                            {{ form.arrival_time(class="form-control") }}
+                            {% if form.arrival_time.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.arrival_time.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Technical Specifications -->
+                    <h5 class="mt-4 mb-3">
+                        <i class="fas fa-cogs me-2"></i>Technical Specifications
+                    </h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="dwell_time_min" class="form-label">
+                                <i class="fas fa-pause me-1"></i>{{ form.dwell_time_min.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.dwell_time_min(class="form-control") }}
+                                <span class="input-group-text">minutes</span>
+                            </div>
+                            <small class="form-text text-muted">Time the train stays at the station</small>
+                            {% if form.dwell_time_min.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.dwell_time_min.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="length_km" class="form-label">
+                                <i class="fas fa-ruler-horizontal me-1"></i>{{ form.length_km.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.length_km(class="form-control") }}
+                                <span class="input-group-text">meters</span>
+                            </div>
+                            <small class="form-text text-muted">Physical length of the train</small>
+                            {% if form.length_km.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.length_km.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="speed_kmph" class="form-label">
+                                <i class="fas fa-tachometer-alt me-1"></i>{{ form.speed_kmph.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.speed_kmph(class="form-control") }}
+                                <span class="input-group-text">km/h</span>
+                            </div>
+                            <small class="form-text text-muted">Normal operating speed</small>
+                            {% if form.speed_kmph.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.speed_kmph.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="headway_buffer_min" class="form-label">
+                                <i class="fas fa-shield-alt me-1"></i>{{ form.headway_buffer_min.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.headway_buffer_min(class="form-control") }}
+                                <span class="input-group-text">minutes</span>
+                            </div>
+                            <small class="form-text text-muted">Safety buffer between trains</small>
+                            {% if form.headway_buffer_min.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.headway_buffer_min.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                                </a>
+                                {{ form.submit(class="btn btn-primary btn-lg") }}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Information Sidebar -->
+        <div class="col-md-4">
+            <!-- Track Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Track Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-primary">Main IN Tracks (4 total)</h6>
+                        <small class="text-muted">Entry tracks for all train types</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-success">Main OUT Tracks (12 total)</h6>
+                        <small class="text-muted">Exit tracks with platform access for passenger and express trains</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-warning">Loop Tracks (14 total)</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Tracks 0-11: Passenger, Express, Local</li>
+                            <li>Tracks 12-13: Goods and Freight</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Priority Guide -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-star me-2"></i>Priority Guide
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-danger me-2">5</span>
+                        <small>Emergency/VIP trains</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-warning me-2">4</span>
+                        <small>High-speed express</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-info me-2">3</span>
+                        <small>Regular express/passenger</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="badge bg-secondary me-2">2</span>
+                        <small>Local/suburban trains</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-0">
+                        <span class="badge bg-dark me-2">1</span>
+                        <small>Goods/freight trains</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Weather Impact Notice -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-cloud-sun me-2"></i>Weather Integration
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-2">
+                        The AI model considers current weather conditions when making track allocation decisions.
+                    </p>
+                    <p class="small text-muted mb-0">
+                        Factors include precipitation, wind speed, visibility, and temperature impacts on train operations.
+                    </p>
+                    <div class="mt-2">
+                        <a href="{{ url_for('weather_analysis') }}" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-external-link-alt me-1"></i>Weather Analysis
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Set default datetime to current time
+    document.addEventListener('DOMContentLoaded', function() {
+        const arrivalTimeInput = document.getElementById('arrival_time');
+        if (arrivalTimeInput && !arrivalTimeInput.value) {
+            const now = new Date();
+            const offset = now.getTimezoneOffset();
+            const localISOTime = new Date(now.getTime() - offset * 60 * 1000).toISOString();
+            arrivalTimeInput.value = localISOTime.slice(0, 16);
+        }
+    });
+    
+    // Form validation feedback
+    document.querySelectorAll('input, select').forEach(function(input) {
+        input.addEventListener('input', function() {
+            if (this.checkValidity()) {
+                this.classList.remove('is-invalid');
+                this.classList.add('is-valid');
+            } else {
+                this.classList.remove('is-valid');
+                this.classList.add('is-invalid');
+            }
+        });
+    });
+</script>
+{% endblock %}

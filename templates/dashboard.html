@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Weather-Aware Train Track Allocation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Welcome Header -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="text-center">
+                <h1 class="display-4 mb-3">🚆 Weather-Aware Train Track Allocation System</h1>
+                <p class="lead text-muted">Advanced AI-powered system for optimal train track allocation with real-time weather intelligence</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Cards -->
+    <div class="row mb-5">
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card metric-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-train fa-2x mb-3"></i>
+                    <h5 class="card-title">Track Allocation</h5>
+                    <h3 class="mb-0">30</h3>
+                    <small>Total Tracks Available</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card weather-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-cloud-sun fa-2x mb-3"></i>
+                    <h5 class="card-title">Weather Impact</h5>
+                    <h3 class="mb-0">Low</h3>
+                    <small>Current Weather Severity</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card track-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-percentage fa-2x mb-3"></i>
+                    <h5 class="card-title">Allocation Efficiency</h5>
+                    <h3 class="mb-0">87%</h3>
+                    <small>Current System Performance</small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card dashboard-card performance-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-shield-alt fa-2x mb-3"></i>
+                    <h5 class="card-title">Safety Score</h5>
+                    <h3 class="mb-0">98.5%</h3>
+                    <small>Constraint Compliance Rate</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feature Cards -->
+    <div class="row mb-5">
+        <div class="col-12 mb-4">
+            <h2 class="text-center mb-4">System Features</h2>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-train train-icon fa-2x me-3"></i>
+                        <div>
+                            <h5 class="card-title mb-1">Single Train Prediction</h5>
+                            <small class="text-muted">Get optimal track allocation for individual trains</small>
+                        </div>
+                    </div>
+                    <p class="card-text">
+                        Input train details including type, priority, timing, and specifications to get AI-powered 
+                        track allocation recommendations with confidence scores and constraint validation.
+                    </p>
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <strong>4</strong><br>
+                            <small class="text-muted">Main IN Tracks</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>12</strong><br>
+                            <small class="text-muted">Main OUT Tracks</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>14</strong><br>
+                            <small class="text-muted">Loop Tracks</small>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('predict_single') }}" class="btn btn-primary">
+                        <i class="fas fa-arrow-right me-2"></i>Start Prediction
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-cloud-sun weather-icon fa-2x me-3"></i>
+                        <div>
+                            <h5 class="card-title mb-1">Weather Impact Analysis</h5>
+                            <small class="text-muted">Analyze weather effects on train operations</small>
+                        </div>
+                    </div>
+                    <p class="card-text">
+                        Comprehensive weather impact assessment including temperature, precipitation, wind, and visibility 
+                        effects on train speed, safety, capacity, and operational recommendations.
+                    </p>
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <strong>Speed</strong><br>
+                            <small class="text-muted">Impact Analysis</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>Safety</strong><br>
+                            <small class="text-muted">Risk Assessment</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>Capacity</strong><br>
+                            <small class="text-muted">Optimization</small>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('weather_analysis') }}" class="btn btn-warning">
+                        <i class="fas fa-arrow-right me-2"></i>Analyze Weather
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-layer-group fa-2x me-3" style="color: #17a2b8;"></i>
+                        <div>
+                            <h5 class="card-title mb-1">Batch Processing</h5>
+                            <small class="text-muted">Process multiple trains simultaneously</small>
+                        </div>
+                    </div>
+                    <p class="card-text">
+                        Handle multiple train allocations at once with comprehensive scheduling optimization, 
+                        conflict detection, and bulk allocation analysis with detailed performance metrics.
+                    </p>
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <strong>Bulk</strong><br>
+                            <small class="text-muted">Processing</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>Schedule</strong><br>
+                            <small class="text-muted">Optimization</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>Conflict</strong><br>
+                            <small class="text-muted">Detection</small>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('batch_processing') }}" class="btn btn-info">
+                        <i class="fas fa-arrow-right me-2"></i>Process Batch
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 mb-4">
+            <div class="card dashboard-card h-100">
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <i class="fas fa-chart-line fa-2x me-3" style="color: #28a745;"></i>
+                        <div>
+                            <h5 class="card-title mb-1">Performance Dashboard</h5>
+                            <small class="text-muted">Monitor system performance and metrics</small>
+                        </div>
+                    </div>
+                    <p class="card-text">
+                        Comprehensive performance monitoring with real-time metrics, accuracy tracking, 
+                        constraint compliance analysis, and detailed operational insights with interactive visualizations.
+                    </p>
+                    <div class="row text-center mb-3">
+                        <div class="col-4">
+                            <strong>Accuracy</strong><br>
+                            <small class="text-muted">Tracking</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>Compliance</strong><br>
+                            <small class="text-muted">Monitoring</small>
+                        </div>
+                        <div class="col-4">
+                            <strong>Insights</strong><br>
+                            <small class="text-muted">Analytics</small>
+                        </div>
+                    </div>
+                    <a href="{{ url_for('performance_dashboard') }}" class="btn btn-success">
+                        <i class="fas fa-arrow-right me-2"></i>View Performance
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Track Simulation Card -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card dashboard-card" style="background: linear-gradient(135deg, #6C63FF 0%, #8E7BFF 100%); color: white;">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h4 class="mb-2"><i class="fas fa-route me-2"></i>Interactive Track Simulation</h4>
+                            <p class="mb-3">Experience real-time visualization of train movements with our advanced simulation system:</p>
+                            <ul class="mb-3">
+                                <li><strong>Live Track Status:</strong> Green (Available), Yellow (Entering), Red (Occupied)</li>
+                                <li><strong>Dynamic Train Movement:</strong> Watch trains progress through the track system</li>
+                                <li><strong>AI-Powered Allocation:</strong> Predictions integrated into simulation</li>
+                                <li><strong>Interactive Controls:</strong> Add trains, adjust speed, pause/resume</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-4 text-center">
+                            <i class="fas fa-train fa-4x mb-3" style="opacity: 0.8;"></i>
+                            <a href="{{ url_for('simulation_dashboard') }}" class="btn btn-light btn-lg">
+                                <i class="fas fa-play me-2"></i>Launch Simulation
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Architecture Overview -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-sitemap me-2"></i>System Architecture</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <i class="fas fa-database fa-2x mb-2 text-info"></i>
+                                <h6>Data Processing</h6>
+                                <small class="text-muted">Feature Engineering & Preprocessing</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <i class="fas fa-cloud-sun fa-2x mb-2 text-warning"></i>
+                                <h6>Weather Integration</h6>
+                                <small class="text-muted">Real-time Weather Impact Analysis</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <i class="fas fa-brain fa-2x mb-2 text-success"></i>
+                                <h6>AI Model</h6>
+                                <small class="text-muted">Multi-output Neural Network</small>
+                            </div>
+                        </div>
+                        <div class="col-md-3 text-center mb-3">
+                            <div class="p-3 bg-light rounded">
+                                <i class="fas fa-route fa-2x mb-2 text-primary"></i>
+                                <h6>Track Allocation</h6>
+                                <small class="text-muted">Constraint-based Optimization</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- API Endpoints Info -->
+    <div class="row mb-5">
+        <div class="col-12">
+            <div class="card dashboard-card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-code me-2"></i>API Endpoints</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><span class="badge bg-success">GET</span> /api/weather/&lt;lat&gt;/&lt;lon&gt;</h6>
+                            <p class="text-muted">Get weather data for specific coordinates</p>
+                            
+                            <h6><span class="badge bg-info">POST</span> /api/predict</h6>
+                            <p class="text-muted">Get track allocation prediction for train data</p>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="bg-light p-3 rounded">
+                                <h6>Example API Usage:</h6>
+                                <code class="small">
+                                    curl -X POST http://localhost:8080/api/predict \<br>
+                                    -H "Content-Type: application/json" \<br>
+                                    -d '{"train_id": "EXP001", "train_type": "express"}'
+                                </code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

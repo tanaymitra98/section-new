@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Weather Analysis Results{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-cloud-sun weather-icon fa-3x me-3"></i>
+                <div>
+                    <h1 class="mb-1">Weather Impact Analysis Results</h1>
+                    <p class="text-muted mb-0">Analysis for {{ weather.weather_code }} conditions</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-8">
+            <!-- Weather Impact Scores -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h5 class="mb-0"><i class="fas fa-thermometer-half me-2"></i>Impact Assessment</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% for impact, score in impact_scores.items() %}
+                        <div class="col-md-6 mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="text-capitalize">{{ impact.replace('_', ' ') }}</span>
+                                <span class="badge bg-{{ 'danger' if score > 0.7 else 'warning' if score > 0.3 else 'success' }}">
+                                    {{ (score * 100)|round(1) }}%
+                                </span>
+                            </div>
+                            <div class="progress" style="height: 8px;">
+                                <div class="progress-bar bg-{{ 'danger' if score > 0.7 else 'warning' if score > 0.3 else 'success' }}" 
+                                     style="width: {{ (score * 100)|round(1) }}%"></div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization -->
+            {% if chart %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Weather Impact Visualization</h5>
+                </div>
+                <div class="card-body">
+                    <div id="weather-chart"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Operational Recommendations -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-lightbulb me-2"></i>Operational Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    {% for recommendation in recommendations %}
+                    <div class="alert alert-{{ recommendation.priority|lower if recommendation.priority else 'info' }} mb-2">
+                        <i class="fas fa-{{ 'exclamation-triangle' if recommendation.priority == 'HIGH' else 'info-circle' }} me-2"></i>
+                        {{ recommendation.message }}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- Current Weather Conditions -->
+            <div class="card mb-4">
+                <div class="card-header bg-secondary text-white">
+                    <h6 class="mb-0"><i class="fas fa-eye me-2"></i>Weather Conditions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row small">
+                        <div class="col-6 mb-2">
+                            <strong>Temperature:</strong><br>{{ weather.temperature_celsius }}°C
+                        </div>
+                        <div class="col-6 mb-2">
+                            <strong>Humidity:</strong><br>{{ weather.humidity_percent }}%
+                        </div>
+                        <div class="col-6 mb-2">
+                            <strong>Precipitation:</strong><br>{{ weather.precipitation_mm }}mm/h
+                        </div>
+                        <div class="col-6 mb-2">
+                            <strong>Wind Speed:</strong><br>{{ weather.wind_speed_kmh }}km/h
+                        </div>
+                        <div class="col-6 mb-2">
+                            <strong>Visibility:</strong><br>{{ weather.visibility_km }}km
+                        </div>
+                        <div class="col-6 mb-2">
+                            <strong>Pressure:</strong><br>{{ weather.pressure_hpa }}hPa
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <a href="{{ url_for('weather_analysis') }}" class="btn btn-warning mb-2">
+                        <i class="fas fa-refresh me-2"></i>New Analysis
+                    </a><br>
+                    <a href="{{ url_for('predict_single') }}" class="btn btn-primary mb-2">
+                        <i class="fas fa-train me-2"></i>Train Prediction
+                    </a><br>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                        <i class="fas fa-home me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if chart %}
+<script>
+    var chartData = {{ chart|safe }};
+    Plotly.newPlot('weather-chart', chartData.data, chartData.layout, {
+        responsive: true,
+        displayModeBar: true
+    });
+</script>
+{% endif %}
+{% endblock %}

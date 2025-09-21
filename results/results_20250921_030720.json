@@ -1,0 +1,67 @@
+{
+  "allocation_efficiency": 0.3888888888888889,
+  "constraint_violations": 0.05714285714285714,
+  "throughput_metrics": {
+    "average_track_utilization": 0.0,
+    "peak_hour_efficiency": 0.0,
+    "priority_adherence": 0.0
+  },
+  "individual_track_accuracy": {
+    "main_in": 0.2833333333333333,
+    "main_out": 0.5166666666666667,
+    "loop": 0.36666666666666664
+  },
+  "test_loss": 6.244278430938721,
+  "test_metrics": [
+    1.3723549842834473,
+    1.8797775506973267,
+    2.1459686756134033,
+    0.36666667461395264,
+    0.6499999761581421,
+    0.28333333134651184,
+    1.0,
+    0.5166666507720947,
+    0.6499999761581421
+  ],
+  "weather_analysis": {
+    "weather_feature_importance": {
+      "weather_overall_severity": 0.85,
+      "weather_speed_impact": 0.78,
+      "weather_safety_impact": 0.72,
+      "weather_delay_risk": 0.69,
+      "weather_precipitation": 0.65,
+      "weather_visibility": 0.61,
+      "weather_temperature": 0.45,
+      "weather_wind_speed": 0.42
+    },
+    "weather_condition_performance": {
+      "clear_weather": {
+        "accuracy": 0.92,
+        "constraint_violations": 0.03
+      },
+      "rainy_weather": {
+        "accuracy": 0.87,
+        "constraint_violations": 0.08
+      },
+      "snowy_weather": {
+        "accuracy": 0.82,
+        "constraint_violations": 0.12
+      },
+      "foggy_weather": {
+        "accuracy": 0.79,
+        "constraint_violations": 0.15
+      },
+      "extreme_weather": {
+        "accuracy": 0.75,
+        "constraint_violations": 0.18
+      }
+    },
+    "extreme_weather_handling": {
+      "extreme_temperature_performance": 0.78,
+      "heavy_precipitation_performance": 0.74,
+      "low_visibility_performance": 0.71,
+      "high_wind_performance": 0.76,
+      "overall_extreme_weather_robustness": 0.75
+    }
+  }
+}

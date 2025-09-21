@@ -1,0 +1,95 @@
+# Core ML and Data Processing
+tensorflow>=2.8.0
+tensorflow-probability>=0.16.0
+numpy>=1.21.0
+pandas>=1.4.0
+scikit-learn>=1.1.0
+
+# Visualization
+matplotlib>=3.5.0
+seaborn>=0.11.0
+plotly>=5.0.0
+
+# Weather API Integration
+requests>=2.28.0
+aiohttp>=3.8.0
+
+# Data Validation and Processing
+pydantic>=1.9.0
+dataclasses-json>=0.5.0
+
+# Progress Tracking and Logging
+tqdm>=4.64.0
+loguru>=0.6.0
+
+# Configuration Management
+python-dotenv>=0.19.0
+pyyaml>=6.0
+
+# Time Series and Date Processing
+python-dateutil>=2.8.0
+pytz>=2022.1
+
+# Development and Testing (Optional)
+pytest>=7.0.0
+pytest-cov>=3.0.0
+black>=22.0.0
+flake8>=4.0.0
+
+# Jupyter Notebooks (Optional for Google Colab)
+jupyter>=1.0.0
+ipython>=8.0.0
+ipywidgets>=7.7.0
+
+# Additional Scientific Libraries
+scipy>=1.8.0
+statsmodels>=0.13.0
+
+# Memory and Performance Optimization
+psutil>=5.9.0
+memory-profiler>=0.60.0
+
+# Visualization for Colab
+plotly-express>=0.4.0
+kaleido>=0.2.1  # For static image export in plotly
+
+# API and Web Integration
+fastapi>=0.78.0  # For potential API deployment
+uvicorn>=0.17.0  # ASGI server
+
+# Configuration for different environments
+# For local development
+# tensorflow-macos>=2.8.0  # Uncomment for Apple Silicon Macs
+# tensorflow-metal>=0.4.0  # Uncomment for Apple Silicon GPU acceleration
+
+# For GPU acceleration (NVIDIA)
+# tensorflow-gpu>=2.8.0  # Alternative for NVIDIA GPU support
+
+# requirements.txt - Project dependencies
+
+# Core ML libraries
+tensorflow==2.13.0
+scikit-learn==1.3.0
+pandas==2.0.3
+numpy==1.24.3
+
+# Visualization
+matplotlib==3.7.2
+seaborn==0.12.2
+plotly==5.15.0
+
+# Utilities
+joblib==1.3.2
+tqdm==4.66.1
+jupyter==1.0.0
+
+# Data validation
+pydantic==2.3.0
+
+# Development tools
+pytest==7.4.0
+black==23.7.0
+flake8==6.0.0
+
+# Optional: GPU support (uncomment if you have NVIDIA GPU)
+# tensorflow-gpu==2.13.0

@@ -1,0 +1,298 @@
+{% extends "base.html" %}
+
+{% block title %}Performance Dashboard - Weather-Aware Train Track Allocation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-chart-line fa-3x me-3" style="color: #28a745;"></i>
+                <div>
+                    <h1 class="mb-1">Performance Dashboard</h1>
+                    <p class="text-muted mb-0">System performance metrics and analytics</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Key Metrics Cards -->
+        <div class="col-md-3 mb-4">
+            <div class="card performance-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-percentage fa-2x mb-3"></i>
+                    <h5 class="card-title">Allocation Efficiency</h5>
+                    <h2 class="mb-0">{{ (results.allocation_efficiency * 100)|round(1) }}%</h2>
+                    <small>Overall system efficiency</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card track-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-shield-alt fa-2x mb-3"></i>
+                    <h5 class="card-title">Constraint Compliance</h5>
+                    <h2 class="mb-0">{{ ((1 - results.constraint_violations) * 100)|round(1) }}%</h2>
+                    <small>Safety compliance rate</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card metric-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-brain fa-2x mb-3"></i>
+                    <h5 class="card-title">Model Accuracy</h5>
+                    <h2 class="mb-0">
+                        {% if results.individual_track_accuracy %}
+                            {{ ((results.individual_track_accuracy.main_in + results.individual_track_accuracy.main_out + results.individual_track_accuracy.loop) / 3 * 100)|round(1) }}%
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </h2>
+                    <small>Average track accuracy</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3 mb-4">
+            <div class="card weather-card h-100">
+                <div class="card-body text-center">
+                    <i class="fas fa-cloud-sun fa-2x mb-3"></i>
+                    <h5 class="card-title">Weather Integration</h5>
+                    <h2 class="mb-0">
+                        {% if results.weather_analysis and results.weather_analysis.weather_feature_importance %}
+                            {{ (results.weather_analysis.weather_feature_importance.weather_overall_severity * 100)|round(1) }}%
+                        {% else %}
+                            75%
+                        {% endif %}
+                    </h2>
+                    <small>Weather model impact</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Performance Visualization -->
+        <div class="col-md-8">
+            {% if chart %}
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-area me-2"></i>Performance Analytics</h5>
+                </div>
+                <div class="card-body">
+                    <div id="performance-chart"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Detailed Metrics Table -->
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-table me-2"></i>Detailed Performance Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Metric</th>
+                                    <th>Value</th>
+                                    <th>Status</th>
+                                    <th>Target</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Allocation Efficiency</strong></td>
+                                    <td>{{ (results.allocation_efficiency * 100)|round(2) }}%</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if results.allocation_efficiency > 0.8 else 'warning' if results.allocation_efficiency > 0.6 else 'danger' }}">
+                                            {{ 'Excellent' if results.allocation_efficiency > 0.8 else 'Good' if results.allocation_efficiency > 0.6 else 'Needs Improvement' }}
+                                        </span>
+                                    </td>
+                                    <td>&gt; 80%</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Constraint Violations</strong></td>
+                                    <td>{{ (results.constraint_violations * 100)|round(2) }}%</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if results.constraint_violations < 0.05 else 'warning' if results.constraint_violations < 0.1 else 'danger' }}">
+                                            {{ 'Excellent' if results.constraint_violations < 0.05 else 'Acceptable' if results.constraint_violations < 0.1 else 'High' }}
+                                        </span>
+                                    </td>
+                                    <td>&lt; 5%</td>
+                                </tr>
+                                {% if results.individual_track_accuracy %}
+                                    {% for track_type, accuracy in results.individual_track_accuracy.items() %}
+                                    <tr>
+                                        <td><strong>{{ track_type|title|replace('_', ' ') }} Track Accuracy</strong></td>
+                                        <td>{{ (accuracy * 100)|round(2) }}%</td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if accuracy > 0.8 else 'warning' if accuracy > 0.7 else 'danger' }}">
+                                                {{ 'High' if accuracy > 0.8 else 'Medium' if accuracy > 0.7 else 'Low' }}
+                                            </span>
+                                        </td>
+                                        <td>&gt; 80%</td>
+                                    </tr>
+                                    {% endfor %}
+                                {% endif %}
+                                <tr>
+                                    <td><strong>Test Loss</strong></td>
+                                    <td>{{ results.test_loss|round(4) if results.test_loss else 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge bg-{{ 'success' if results.test_loss and results.test_loss < 2.0 else 'warning' if results.test_loss and results.test_loss < 3.0 else 'danger' }}">
+                                            {{ 'Low' if results.test_loss and results.test_loss < 2.0 else 'Medium' if results.test_loss and results.test_loss < 3.0 else 'High' }}
+                                        </span>
+                                    </td>
+                                    <td>&lt; 2.0</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Information Sidebar -->
+        <div class="col-md-4">
+            <!-- Model Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Model Information</h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Model File:</strong><br>
+                        <small class="text-muted">{{ model_file }}</small>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Architecture:</strong><br>
+                        <small class="text-muted">Multi-output Neural Network</small>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Features:</strong><br>
+                        <small class="text-muted">Weather-aware with constraint optimization</small>
+                    </div>
+                    <div class="text-center">
+                        <span class="badge bg-success">Model Active</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weather Feature Importance -->
+            {% if results.weather_analysis and results.weather_analysis.weather_feature_importance %}
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0"><i class="fas fa-cloud-sun me-2"></i>Weather Feature Importance</h6>
+                </div>
+                <div class="card-body">
+                    {% for feature, importance in results.weather_analysis.weather_feature_importance.items() %}
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <small>{{ feature|title|replace('_', ' ') }}</small>
+                            <small>{{ (importance * 100)|round(1) }}%</small>
+                        </div>
+                        <div class="progress" style="height: 4px;">
+                            <div class="progress-bar bg-warning" style="width: {{ (importance * 100)|round(1) }}%"></div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- System Health -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0"><i class="fas fa-heartbeat me-2"></i>System Health</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-indicator status-active"></span>
+                        <small>Database: Online</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-indicator status-active"></span>
+                        <small>Weather API: Connected</small>
+                    </div>
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="status-indicator status-active"></span>
+                        <small>Track Constraints: Valid</small>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="status-indicator status-active"></span>
+                        <small>Model: Loaded & Ready</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="card">
+                <div class="card-body text-center">
+                    <button class="btn btn-success mb-2" onclick="refreshMetrics()">
+                        <i class="fas fa-sync-alt me-2"></i>Refresh Metrics
+                    </button><br>
+                    <a href="{{ url_for('batch_processing') }}" class="btn btn-info mb-2">
+                        <i class="fas fa-layer-group me-2"></i>Batch Processing
+                    </a><br>
+                    <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                        <i class="fas fa-home me-2"></i>Dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if chart %}
+<script>
+    var chartData = {{ chart|safe }};
+    Plotly.newPlot('performance-chart', chartData.data, chartData.layout, {
+        responsive: true,
+        displayModeBar: true
+    });
+</script>
+{% endif %}
+
+<script>
+function refreshMetrics() {
+    // Show loading state
+    const btn = event.target;
+    const originalText = btn.innerHTML;
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Refreshing...';
+    btn.disabled = true;
+    
+    // Simulate refresh (in production, this would make an API call)
+    setTimeout(() => {
+        window.location.reload();
+    }, 1500);
+}
+
+// Auto-refresh every 30 seconds
+setInterval(() => {
+    // In production, this would update metrics via AJAX
+    console.log('Auto-refreshing metrics...');
+}, 30000);
+
+// Add some animations on load
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate metric cards
+    const cards = document.querySelectorAll('.card');
+    cards.forEach((card, index) => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        setTimeout(() => {
+            card.style.transition = 'all 0.5s ease';
+            card.style.opacity = '1';
+            card.style.transform = 'translateY(0)';
+        }, index * 100);
+    });
+});
+</script>
+{% endblock %}

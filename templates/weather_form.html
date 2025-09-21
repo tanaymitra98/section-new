@@ -1,0 +1,368 @@
+{% extends "base.html" %}
+
+{% block title %}Weather Analysis - Weather-Aware Train Track Allocation{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center">
+                <i class="fas fa-cloud-sun weather-icon fa-3x me-3"></i>
+                <div>
+                    <h1 class="mb-1">Weather Impact Analysis</h1>
+                    <p class="text-muted mb-0">Analyze weather conditions and their impact on train operations</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Form Section -->
+        <div class="col-md-8">
+            <div class="form-section">
+                <h4 class="mb-4">
+                    <i class="fas fa-thermometer-half me-2"></i>Current Weather Conditions
+                </h4>
+                
+                <form method="POST" action="{{ url_for('weather_analysis') }}">
+                    {{ form.hidden_tag() }}
+                    
+                    <!-- Temperature and Humidity -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="temperature" class="form-label">
+                                <i class="fas fa-thermometer-half me-1"></i>{{ form.temperature.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.temperature(class="form-control") }}
+                                <span class="input-group-text">°C</span>
+                            </div>
+                            <small class="form-text text-muted">Temperature affects rail expansion and traction</small>
+                            {% if form.temperature.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.temperature.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="humidity" class="form-label">
+                                <i class="fas fa-tint me-1"></i>{{ form.humidity.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.humidity(class="form-control") }}
+                                <span class="input-group-text">%</span>
+                            </div>
+                            <small class="form-text text-muted">High humidity can cause signaling issues</small>
+                            {% if form.humidity.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.humidity.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Precipitation and Wind -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="precipitation" class="form-label">
+                                <i class="fas fa-cloud-rain me-1"></i>{{ form.precipitation.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.precipitation(class="form-control") }}
+                                <span class="input-group-text">mm/h</span>
+                            </div>
+                            <small class="form-text text-muted">Rain reduces braking performance and visibility</small>
+                            {% if form.precipitation.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.precipitation.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="wind_speed" class="form-label">
+                                <i class="fas fa-wind me-1"></i>{{ form.wind_speed.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.wind_speed(class="form-control") }}
+                                <span class="input-group-text">km/h</span>
+                            </div>
+                            <small class="form-text text-muted">Strong winds can affect high-speed trains</small>
+                            {% if form.wind_speed.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.wind_speed.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Visibility and Pressure -->
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="visibility" class="form-label">
+                                <i class="fas fa-eye me-1"></i>{{ form.visibility.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.visibility(class="form-control") }}
+                                <span class="input-group-text">km</span>
+                            </div>
+                            <small class="form-text text-muted">Poor visibility requires reduced speeds</small>
+                            {% if form.visibility.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.visibility.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="pressure" class="form-label">
+                                <i class="fas fa-compress-alt me-1"></i>{{ form.pressure.label.text }}
+                            </label>
+                            <div class="input-group">
+                                {{ form.pressure(class="form-control") }}
+                                <span class="input-group-text">hPa</span>
+                            </div>
+                            <small class="form-text text-muted">Atmospheric pressure affects weather patterns</small>
+                            {% if form.pressure.errors %}
+                                <div class="text-danger small mt-1">
+                                    {% for error in form.pressure.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Submit Button -->
+                    <div class="row mt-4">
+                        <div class="col-12">
+                            <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                                <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                                </a>
+                                {{ form.submit(class="btn btn-warning btn-lg") }}
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        
+        <!-- Information Sidebar -->
+        <div class="col-md-4">
+            <!-- Weather Impact Guide -->
+            <div class="card mb-4">
+                <div class="card-header bg-warning text-dark">
+                    <h6 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>Weather Impact Guide
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <h6 class="text-danger">High Risk Conditions</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Heavy rain (&gt;20mm/h)</li>
+                            <li>Strong winds (&gt;60km/h)</li>
+                            <li>Poor visibility (&lt;2km)</li>
+                            <li>Extreme temperatures (&lt;-10°C or &gt;40°C)</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="text-warning">Moderate Risk Conditions</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>Light to moderate rain (5-20mm/h)</li>
+                            <li>Moderate winds (30-60km/h)</li>
+                            <li>Reduced visibility (2-5km)</li>
+                            <li>Cold/hot weather (-10 to 5°C, 30-40°C)</li>
+                        </ul>
+                    </div>
+                    
+                    <div>
+                        <h6 class="text-success">Low Risk Conditions</h6>
+                        <ul class="small text-muted mb-0">
+                            <li>No precipitation</li>
+                            <li>Light winds (&lt;30km/h)</li>
+                            <li>Good visibility (&gt;5km)</li>
+                            <li>Moderate temperatures (5-30°C)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Impact Categories -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>Impact Categories
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-tachometer-alt text-primary me-2"></i>
+                            <strong>Speed Impact</strong>
+                        </div>
+                        <small class="text-muted">Reduced maximum operating speeds due to weather conditions</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-shield-alt text-success me-2"></i>
+                            <strong>Safety Impact</strong>
+                        </div>
+                        <small class="text-muted">Increased safety risks requiring additional precautions</small>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-users text-warning me-2"></i>
+                            <strong>Capacity Impact</strong>
+                        </div>
+                        <small class="text-muted">Reduced passenger/cargo capacity due to weather</small>
+                    </div>
+                    
+                    <div>
+                        <div class="d-flex align-items-center mb-2">
+                            <i class="fas fa-clock text-danger me-2"></i>
+                            <strong>Delay Risk</strong>
+                        </div>
+                        <small class="text-muted">Likelihood of schedule delays due to weather</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Current Weather Status -->
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-satellite me-2"></i>Real-time Integration
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted mb-2">
+                        In production, this system would integrate with:
+                    </p>
+                    <ul class="small text-muted">
+                        <li>National weather services</li>
+                        <li>Local meteorological stations</li>
+                        <li>Railway weather monitoring systems</li>
+                        <li>Satellite weather data</li>
+                    </ul>
+                    <div class="mt-3 text-center">
+                        <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+                        <small class="text-muted">Live data simulation</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Add weather condition presets
+    const weatherPresets = {
+        clear: {
+            temperature: 25,
+            humidity: 50,
+            precipitation: 0,
+            wind_speed: 10,
+            visibility: 15,
+            pressure: 1013
+        },
+        rainy: {
+            temperature: 18,
+            humidity: 85,
+            precipitation: 15,
+            wind_speed: 25,
+            visibility: 3,
+            pressure: 1005
+        },
+        stormy: {
+            temperature: 22,
+            humidity: 90,
+            precipitation: 35,
+            wind_speed: 65,
+            visibility: 1.5,
+            pressure: 995
+        },
+        foggy: {
+            temperature: 12,
+            humidity: 95,
+            precipitation: 2,
+            wind_speed: 5,
+            visibility: 0.5,
+            pressure: 1020
+        }
+    };
+    
+    // Add preset buttons
+    document.addEventListener('DOMContentLoaded', function() {
+        const form = document.querySelector('form');
+        if (form) {
+            const presetsDiv = document.createElement('div');
+            presetsDiv.className = 'mb-3 text-center';
+            presetsDiv.innerHTML = `
+                <small class="text-muted mb-2 d-block">Quick presets:</small>
+                <button type="button" class="btn btn-sm btn-outline-success me-2" onclick="applyPreset('clear')">☀️ Clear</button>
+                <button type="button" class="btn btn-sm btn-outline-primary me-2" onclick="applyPreset('rainy')">🌧️ Rainy</button>
+                <button type="button" class="btn btn-sm btn-outline-danger me-2" onclick="applyPreset('stormy')">⛈️ Stormy</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" onclick="applyPreset('foggy')">🌫️ Foggy</button>
+            `;
+            form.insertBefore(presetsDiv, form.firstChild.nextSibling);
+        }
+    });
+    
+    function applyPreset(type) {
+        const preset = weatherPresets[type];
+        if (preset) {
+            Object.keys(preset).forEach(key => {
+                const input = document.getElementById(key);
+                if (input) {
+                    input.value = preset[key];
+                    // Trigger input event for validation
+                    input.dispatchEvent(new Event('input'));
+                }
+            });
+        }
+    }
+    
+    // Real-time weather simulation
+    function simulateWeatherUpdate() {
+        // Add some random variation to current values
+        const inputs = ['temperature', 'humidity', 'precipitation', 'wind_speed', 'visibility', 'pressure'];
+        inputs.forEach(inputId => {
+            const input = document.getElementById(inputId);
+            if (input && input.value) {
+                const currentVal = parseFloat(input.value);
+                const variation = (Math.random() - 0.5) * 2; // ±1
+                let newVal = currentVal + variation;
+                
+                // Keep within reasonable bounds
+                const bounds = {
+                    temperature: [-40, 60],
+                    humidity: [0, 100],
+                    precipitation: [0, 200],
+                    wind_speed: [0, 150],
+                    visibility: [0, 20],
+                    pressure: [900, 1100]
+                };
+                
+                if (bounds[inputId]) {
+                    newVal = Math.max(bounds[inputId][0], Math.min(bounds[inputId][1], newVal));
+                }
+                
+                // Small random chance to update (simulate changing conditions)
+                if (Math.random() < 0.1) {
+                    input.value = newVal.toFixed(inputId === 'visibility' ? 1 : 0);
+                }
+            }
+        });
+    }
+    
+    // Update weather every 5 seconds for demo
+    setInterval(simulateWeatherUpdate, 5000);
+</script>
+{% endblock %}

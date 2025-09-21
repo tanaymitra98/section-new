@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Prediction Results - {{ result.train_id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex align-items-center justify-content-between">
+                <div class="d-flex align-items-center">
+                    <i class="fas fa-check-circle text-success fa-3x me-3"></i>
+                    <div>
+                        <h1 class="mb-1">Track Allocation Results</h1>
+                        <p class="text-muted mb-0">Optimal track allocation for {{ result.train_id }}</p>
+                    </div>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-{{ 'success' if result.method == 'ai_model' else 'warning' }} fs-6">
+                        {% if result.method == 'ai_model' %}AI Model Prediction{% else %}Rule-based Fallback{% endif %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Results Section -->
+        <div class="col-md-8">
+            <!-- Track Allocation Results -->
+            <div class="card mb-4">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-route me-2"></i>Recommended Track Allocation
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        {% set allocation = result.recommended_allocation %}
+                        {% set confidence = result.confidence_scores %}
+                        
+                        <!-- Main IN Track -->
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3 bg-primary bg-opacity-10 rounded">
+                                <i class="fas fa-sign-in-alt fa-2x text-primary mb-2"></i>
+                                <h6 class="text-primary mb-1">Main IN Track</h6>
+                                {% if allocation.main_in is not none %}
+                                    <h3 class="mb-1">{{ allocation.main_in }}</h3>
+                                    <div class="progress mt-2" style="height: 8px;">
+                                        <div class="progress-bar bg-primary" 
+                                             style="width: {{ (confidence.main_in * 100)|round(1) }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ (confidence.main_in * 100)|round(1) }}% confidence</small>
+                                {% else %}
+                                    <h3 class="text-muted mb-1">N/A</h3>
+                                    <small class="text-muted">Not allocated</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Main OUT Track -->
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                                <i class="fas fa-sign-out-alt fa-2x text-success mb-2"></i>
+                                <h6 class="text-success mb-1">Main OUT Track</h6>
+                                {% if allocation.main_out is not none %}
+                                    <h3 class="mb-1">{{ allocation.main_out }}</h3>
+                                    <div class="progress mt-2" style="height: 8px;">
+                                        <div class="progress-bar bg-success" 
+                                             style="width: {{ (confidence.main_out * 100)|round(1) }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ (confidence.main_out * 100)|round(1) }}% confidence</small>
+                                {% else %}
+                                    <h3 class="text-muted mb-1">N/A</h3>
+                                    <small class="text-muted">Not allocated</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Loop Track -->
+                        <div class="col-md-4 mb-3">
+                            <div class="text-center p-3 bg-warning bg-opacity-10 rounded">
+                                <i class="fas fa-sync-alt fa-2x text-warning mb-2"></i>
+                                <h6 class="text-warning mb-1">Loop Track</h6>
+                                {% if allocation.loop is not none %}
+                                    <h3 class="mb-1">{{ allocation.loop }}</h3>
+                                    <div class="progress mt-2" style="height: 8px;">
+                                        <div class="progress-bar bg-warning" 
+                                             style="width: {{ (confidence.loop * 100)|round(1) }}%"></div>
+                                    </div>
+                                    <small class="text-muted">{{ (confidence.loop * 100)|round(1) }}% confidence</small>
+                                {% else %}
+                                    <h3 class="text-muted mb-1">N/A</h3>
+                                    <small class="text-muted">Not allocated</small>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Constraint Validation -->
+            <div class="card mb-4">
+                <div class="card-header bg-{{ 'success' if result.constraint_violations == 0 else 'danger' }} text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-shield-alt me-2"></i>Constraint Validation
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                {% if result.constraint_violations == 0 %}
+                                    <i class="fas fa-check-circle text-success fa-2x me-3"></i>
+                                    <div>
+                                        <h6 class="text-success mb-1">All Constraints Satisfied</h6>
+                                        <small class="text-muted">No constraint violations detected</small>
+                                    </div>
+                                {% else %}
+                                    <i class="fas fa-exclamation-triangle text-danger fa-2x me-3"></i>
+                                    <div>
+                                        <h6 class="text-danger mb-1">{{ result.constraint_violations }} Violation(s)</h6>
+                                        <small class="text-muted">Review allocation carefully</small>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="text-end">
+                                <h4 class="mb-1 text-{{ 'success' if result.constraint_violations == 0 else 'danger' }}">
+                                    {{ ((1 - result.constraint_violations) * 100)|round(1) }}%
+                                </h4>
+                                <small class="text-muted">Compliance Score</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Visualization -->
+            {% if chart %}
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>Allocation Visualization
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="prediction-chart"></div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Action Buttons -->
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-1">Next Steps</h6>
+                            <small class="text-muted">What would you like to do next?</small>
+                        </div>
+                        <div>
+                            <a href="{{ url_for('predict_single') }}" class="btn btn-primary me-2">
+                                <i class="fas fa-plus me-2"></i>New Prediction
+                            </a>
+                            <a href="{{ url_for('weather_analysis') }}" class="btn btn-warning me-2">
+                                <i class="fas fa-cloud-sun me-2"></i>Weather Analysis
+                            </a>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary">
+                                <i class="fas fa-home me-2"></i>Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Information Sidebar -->
+        <div class="col-md-4">
+            <!-- Train Information -->
+            <div class="card mb-4">
+                <div class="card-header bg-primary text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-train me-2"></i>Train Information
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <strong>{{ result.train_id }}</strong><br>
+                            <small class="text-muted">Train ID</small>
+                        </div>
+                        <div class="col-6">
+                            <strong class="text-capitalize">{{ result.train_type }}</strong><br>
+                            <small class="text-muted">Type</small>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="row small">
+                        <div class="col-6 mb-2">
+                            <strong>Priority:</strong><br>
+                            <span class="badge bg-{% if train_data.priority >= 4 %}danger{% elif train_data.priority >= 3 %}warning{% else %}secondary{% endif %}">
+                                {{ train_data.priority }}
+                            </span>
+                        </div>
+                        <div class="col-6 mb-2">
+                            <strong>Speed:</strong><br>
+                            {{ train_data.speed_kmph }} km/h
+                        </div>
+                        <div class="col-6 mb-2">
+                            <strong>Length:</strong><br>
+                            {{ train_data.length_km }} m
+                        </div>
+                        <div class="col-6 mb-2">
+                            <strong>Dwell Time:</strong><br>
+                            {{ train_data.dwell_time_min }} min
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Allocation Summary -->
+            <div class="card mb-4">
+                <div class="card-header bg-info text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-chart-pie me-2"></i>Allocation Summary
+                    </h6>
+                </div>
+                <div class="card-body">
+                    {% set total_tracks = (1 if allocation.main_in is not none else 0) + 
+                                         (1 if allocation.main_out is not none else 0) + 
+                                         (1 if allocation.loop is not none else 0) %}
+                    
+                    <div class="text-center mb-3">
+                        <h3 class="text-primary">{{ total_tracks }}/3</h3>
+                        <small class="text-muted">Tracks Allocated</small>
+                    </div>
+                    
+                    <div class="progress mb-3" style="height: 10px;">
+                        <div class="progress-bar bg-info" style="width: {{ (total_tracks/3*100)|round(1) }}%"></div>
+                    </div>
+                    
+                    <div class="row small text-center">
+                        <div class="col-4">
+                            <div class="text-{{ 'success' if allocation.main_in is not none else 'muted' }}">
+                                <i class="fas fa-{% if allocation.main_in is not none %}check{% else %}times{% endif %}"></i>
+                            </div>
+                            <small>Main IN</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-{{ 'success' if allocation.main_out is not none else 'muted' }}">
+                                <i class="fas fa-{% if allocation.main_out is not none %}check{% else %}times{% endif %}"></i>
+                            </div>
+                            <small>Main OUT</small>
+                        </div>
+                        <div class="col-4">
+                            <div class="text-{{ 'success' if allocation.loop is not none else 'muted' }}">
+                                <i class="fas fa-{% if allocation.loop is not none %}check{% else %}times{% endif %}"></i>
+                            </div>
+                            <small>Loop</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Metrics -->
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h6 class="mb-0">
+                        <i class="fas fa-tachometer-alt me-2"></i>Performance Metrics
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <h5 class="text-success mb-1">
+                                {{ ((confidence.main_in + confidence.main_out + confidence.loop) / 3 * 100)|round(1) }}%
+                            </h5>
+                            <small class="text-muted">Avg Confidence</small>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <h5 class="text-{{ 'success' if result.constraint_violations == 0 else 'warning' }} mb-1">
+                                {{ ((1 - result.constraint_violations) * 100)|round(1) }}%
+                            </h5>
+                            <small class="text-muted">Safety Score</small>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="small text-muted mb-2">
+                            Prediction processed in: <strong>&lt; 1s</strong>
+                        </div>
+                        <div class="small text-muted">
+                            Model status: 
+                            <span class="badge bg-{{ 'success' if result.method == 'ai_model' else 'warning' }}">
+                                {{ 'AI Active' if result.method == 'ai_model' else 'Fallback' }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if chart %}
+<script>
+    // Render the prediction chart
+    var chartData = {{ chart|safe }};
+    Plotly.newPlot('prediction-chart', chartData.data, chartData.layout, {
+        responsive: true,
+        displayModeBar: true,
+        modeBarButtonsToRemove: ['pan2d', 'lasso2d', 'select2d']
+    });
+</script>
+{% endif %}
+
+<script>
+    // Add some interactive elements
+    document.addEventListener('DOMContentLoaded', function() {
+        // Animate progress bars
+        const progressBars = document.querySelectorAll('.progress-bar');
+        progressBars.forEach(function(bar) {
+            const width = bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(function() {
+                bar.style.transition = 'width 1s ease-in-out';
+                bar.style.width = width;
+            }, 500);
+        });
+        
+        // Add tooltips to confidence scores
+        const confidenceElements = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+        confidenceElements.forEach(function(element) {
+            new bootstrap.Tooltip(element);
+        });
+    });
+</script>
+{% endblock %}
