@@ -1,0 +1,673 @@
+{% extends "base_clean.html" %}
+
+{% block title %}Batch Processing - Smart Railway Control System{% endblock %}
+
+{% block content %}
+<div class="container-fluid my-4">
+    <div class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">Batch Train Processing</h1>
+                    <p class="page-subtitle">Process multiple train allocations with automatic conflict resolution</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <span class="status-indicator status-online">
+                        <i class="fas fa-layer-group me-1" style="font-size: 0.5rem;"></i>
+                        Batch Processor Ready
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Buttons -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex gap-3 flex-wrap">
+                        <button class="btn btn-primary" onclick="addTrainRow()">
+                            <i class="fas fa-plus me-2"></i>Add Train
+                        </button>
+                        <button class="btn btn-success" onclick="loadSampleData()">
+                            <i class="fas fa-database me-2"></i>Load Sample Data (20 Trains)
+                        </button>
+                        <button class="btn btn-outline-primary" onclick="generateRandomData(20)">
+                            <i class="fas fa-random me-2"></i>Generate Random (20)
+                        </button>
+                        <button class="btn btn-warning" onclick="clearAllData()">
+                            <i class="fas fa-eraser me-2"></i>Clear All
+                        </button>
+                        <button class="btn btn-info" onclick="processBatch()">
+                            <i class="fas fa-magic me-2"></i>Process Batch
+                        </button>
+                        <button class="btn btn-secondary" onclick="exportResults()">
+                            <i class="fas fa-download me-2"></i>Export Results
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Input Table -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-train me-2"></i>
+                        Train Input Data
+                        <span class="badge bg-primary ms-2" id="train-count">0 Trains</span>
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-hover mb-0" id="input-table">
+                            <thead>
+                                <tr class="table-light">
+                                    <th width="30">#</th>
+                                    <th>Train ID</th>
+                                    <th>Arrival Time</th>
+                                    <th>Train Type</th>
+                                    <th>Priority</th>
+                                    <th>Dwell Time (min)</th>
+                                    <th>Length (km)</th>
+                                    <th>Speed (km/h)</th>
+                                    <th>Headway Buffer (min)</th>
+                                    <th width="50">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="train-input-body">
+                                <!-- Rows will be added dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Section -->
+    <div class="row mb-4" id="results-section" style="display: none;">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Processing Results
+                        <span class="badge bg-white text-success ms-2" id="results-count">0 Trains Processed</span>
+                    </h5>
+                </div>
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-sm table-striped mb-0" id="results-table">
+                            <thead>
+                                <tr class="table-success">
+                                    <th>#</th>
+                                    <th>Train ID</th>
+                                    <th>Arrival Time</th>
+                <th>Train Type</th>
+                <th>Priority</th>
+                <th>Main Line IN</th>
+                <th>Platform (Loop Line)</th>
+                <th>Main Line OUT</th>
+                                    <th>Conflicts</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="results-body">
+                                <!-- Results will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conflict Report -->
+    <div class="row" id="conflict-section" style="display: none;">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        Conflict Analysis Report
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div id="conflict-report">
+                        <!-- Conflict details will be shown here -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let trainData = [];
+let processedResults = [];
+
+// Add a new train row
+function addTrainRow() {
+    const tbody = document.getElementById('train-input-body');
+    const rowCount = tbody.children.length;
+    
+    if (rowCount >= 20) {
+        alert('Maximum 20 trains allowed in a batch');
+        return;
+    }
+    
+    const newRow = document.createElement('tr');
+    newRow.innerHTML = `
+        <td>${rowCount + 1}</td>
+        <td><input type="text" class="form-control form-control-sm" placeholder="EXP001" required></td>
+        <td><input type="datetime-local" class="form-control form-control-sm" required></td>
+        <td>
+            <select class="form-control form-control-sm" required>
+                <option value="express">Express</option>
+                <option value="passenger">Passenger</option>
+                <option value="local">Local</option>
+                <option value="goods">Goods</option>
+                <option value="freight">Freight</option>
+            </select>
+        </td>
+        <td><input type="number" class="form-control form-control-sm" min="1" max="5" value="3" required></td>
+        <td><input type="number" class="form-control form-control-sm" min="1" max="60" value="10" required></td>
+        <td><input type="number" class="form-control form-control-sm" min="0.1" max="2" step="0.1" value="0.4" required></td>
+        <td><input type="number" class="form-control form-control-sm" min="40" max="200" value="100" required></td>
+        <td><input type="number" class="form-control form-control-sm" min="1" max="30" value="5" required></td>
+        <td>
+            <button class="btn btn-sm btn-danger" onclick="removeRow(this)">
+                <i class="fas fa-trash"></i>
+            </button>
+        </td>
+    `;
+    tbody.appendChild(newRow);
+    updateTrainCount();
+}
+
+// Remove a row
+function removeRow(button) {
+    button.closest('tr').remove();
+    updateRowNumbers();
+    updateTrainCount();
+}
+
+// Update row numbers
+function updateRowNumbers() {
+    const rows = document.querySelectorAll('#train-input-body tr');
+    rows.forEach((row, index) => {
+        row.cells[0].textContent = index + 1;
+    });
+}
+
+// Update train count
+function updateTrainCount() {
+    const count = document.querySelectorAll('#train-input-body tr').length;
+    document.getElementById('train-count').textContent = `${count} Train${count !== 1 ? 's' : ''}`;
+}
+
+// Load sample data for 20 trains
+function loadSampleData() {
+    clearAllData();
+    
+    const sampleTrains = [
+        // Express trains (High Priority)
+        { id: 'EXP001', type: 'express', priority: 1, arrivalOffset: 0 },
+        { id: 'EXP002', type: 'express', priority: 1, arrivalOffset: 30 },
+        { id: 'EXP003', type: 'express', priority: 2, arrivalOffset: 60 },
+        { id: 'EXP004', type: 'express', priority: 1, arrivalOffset: 90 },
+        
+        // Passenger trains (Medium Priority)
+        { id: 'PAS001', type: 'passenger', priority: 2, arrivalOffset: 15 },
+        { id: 'PAS002', type: 'passenger', priority: 3, arrivalOffset: 45 },
+        { id: 'PAS003', type: 'passenger', priority: 2, arrivalOffset: 75 },
+        { id: 'PAS004', type: 'passenger', priority: 3, arrivalOffset: 105 },
+        { id: 'PAS005', type: 'passenger', priority: 2, arrivalOffset: 120 },
+        
+        // Local trains (Medium-Low Priority)
+        { id: 'LOC001', type: 'local', priority: 3, arrivalOffset: 20 },
+        { id: 'LOC002', type: 'local', priority: 4, arrivalOffset: 50 },
+        { id: 'LOC003', type: 'local', priority: 3, arrivalOffset: 80 },
+        { id: 'LOC004', type: 'local', priority: 4, arrivalOffset: 110 },
+        
+        // Goods trains (Low Priority)
+        { id: 'GDS001', type: 'goods', priority: 5, arrivalOffset: 10 },
+        { id: 'GDS002', type: 'goods', priority: 5, arrivalOffset: 40 },
+        { id: 'GDS003', type: 'goods', priority: 4, arrivalOffset: 70 },
+        { id: 'GDS004', type: 'goods', priority: 5, arrivalOffset: 100 },
+        
+        // Freight trains (Low Priority)
+        { id: 'FRT001', type: 'freight', priority: 5, arrivalOffset: 25 },
+        { id: 'FRT002', type: 'freight', priority: 4, arrivalOffset: 55 },
+        { id: 'FRT003', type: 'freight', priority: 5, arrivalOffset: 85 }
+    ];
+    
+    const tbody = document.getElementById('train-input-body');
+    const now = new Date();
+    
+    sampleTrains.forEach((train, index) => {
+        const arrivalTime = new Date(now.getTime() + train.arrivalOffset * 60000);
+        const arrivalString = arrivalTime.toISOString().slice(0, 16);
+        
+        // Determine dwell time based on train type
+        let dwellTime = 10;
+        let speed = 100;
+        let length = 0.4;
+        
+        switch(train.type) {
+            case 'express':
+                dwellTime = 5;
+                speed = 160;
+                length = 0.5;
+                break;
+            case 'passenger':
+                dwellTime = 10;
+                speed = 120;
+                length = 0.45;
+                break;
+            case 'local':
+                dwellTime = 15;
+                speed = 80;
+                length = 0.35;
+                break;
+            case 'goods':
+                dwellTime = 30;
+                speed = 60;
+                length = 0.8;
+                break;
+            case 'freight':
+                dwellTime = 45;
+                speed = 50;
+                length = 1.0;
+                break;
+        }
+        
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>${index + 1}</td>
+            <td><input type="text" class="form-control form-control-sm" value="${train.id}" required></td>
+            <td><input type="datetime-local" class="form-control form-control-sm" value="${arrivalString}" required></td>
+            <td>
+                <select class="form-control form-control-sm" required>
+                    <option value="express" ${train.type === 'express' ? 'selected' : ''}>Express</option>
+                    <option value="passenger" ${train.type === 'passenger' ? 'selected' : ''}>Passenger</option>
+                    <option value="local" ${train.type === 'local' ? 'selected' : ''}>Local</option>
+                    <option value="goods" ${train.type === 'goods' ? 'selected' : ''}>Goods</option>
+                    <option value="freight" ${train.type === 'freight' ? 'selected' : ''}>Freight</option>
+                </select>
+            </td>
+            <td><input type="number" class="form-control form-control-sm" min="1" max="5" value="${train.priority}" required></td>
+            <td><input type="number" class="form-control form-control-sm" min="1" max="60" value="${dwellTime}" required></td>
+            <td><input type="number" class="form-control form-control-sm" min="0.1" max="2" step="0.1" value="${length}" required></td>
+            <td><input type="number" class="form-control form-control-sm" min="40" max="200" value="${speed}" required></td>
+            <td><input type="number" class="form-control form-control-sm" min="1" max="30" value="5" required></td>
+            <td>
+                <button class="btn btn-sm btn-danger" onclick="removeRow(this)">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </td>
+        `;
+        tbody.appendChild(newRow);
+    });
+    
+    updateTrainCount();
+}
+
+// Generate random dataset
+function generateRandomData(n = 20) {
+    clearAllData();
+
+    const types = [
+        { type: 'express', priority: 1, dwellRange: [4, 8], speedRange: [140, 180], lengthRange: [0.4, 0.6] },
+        { type: 'passenger', priority: 2, dwellRange: [8, 15], speedRange: [90, 130], lengthRange: [0.35, 0.55] },
+        { type: 'local', priority: 3, dwellRange: [12, 18], speedRange: [60, 90], lengthRange: [0.3, 0.5] },
+        { type: 'goods', priority: 4, dwellRange: [20, 40], speedRange: [40, 70], lengthRange: [0.7, 1.2] },
+        { type: 'freight', priority: 5, dwellRange: [30, 50], speedRange: [40, 60], lengthRange: [0.8, 1.5] },
+    ];
+
+    const tbody = document.getElementById('train-input-body');
+    const now = new Date();
+
+    for (let i = 0; i < n; i++) {
+        const t = types[Math.floor(Math.random() * types.length)];
+        const offsetMin = 5 + Math.floor(Math.random() * 8); // 5-12 minute spacing
+        now.setMinutes(now.getMinutes() + offsetMin);
+        const arrivalString = now.toISOString().slice(0, 16);
+
+        const dwell = randInt(t.dwellRange[0], t.dwellRange[1]);
+        const speed = randInt(t.speedRange[0], t.speedRange[1]);
+        const length = randFloat(t.lengthRange[0], t.lengthRange[1], 2);
+        const priority = randInt(Math.min(t.priority, 5), 5);
+        const headway = randInt(3, 10);
+        const idPrefix = t.type.substring(0, 3).toUpperCase();
+        const trainId = `${idPrefix}${String(i + 1).padStart(3, '0')}`;
+
+        const newRow = document.createElement('tr');
+        newRow.innerHTML = `
+            <td>${i + 1}</td>
+            <td><input type="text" class="form-control form-control-sm" value="${trainId}" required></td>
+            <td><input type="datetime-local" class="form-control form-control-sm" value="${arrivalString}" required></td>
+            <td>
+                <select class="form-control form-control-sm" required>
+                    <option value="express" ${t.type === 'express' ? 'selected' : ''}>Express</option>
+                    <option value="passenger" ${t.type === 'passenger' ? 'selected' : ''}>Passenger</option>
+                    <option value="local" ${t.type === 'local' ? 'selected' : ''}>Local</option>
+                    <option value="goods" ${t.type === 'goods' ? 'selected' : ''}>Goods</option>
+                    <option value="freight" ${t.type === 'freight' ? 'selected' : ''}>Freight</option>
+                </select>
+            </td>
+            <td><input type="number" class="form-control form-control-sm" min="1" max="5" value="${priority}" required></td>
+            <td><input type="number" class="form-control form-control-sm" min="1" max="60" value="${dwell}" required></td>
+            <td><input type="number" class="form-control form-control-sm" min="0.1" max="2" step="0.01" value="${length}" required></td>
+            <td><input type="number" class="form-control form-control-sm" min="40" max="200" value="${speed}" required></td>
+            <td><input type="number" class="form-control form-control-sm" min="1" max="30" value="${headway}" required></td>
+            <td>
+                <button class="btn btn-sm btn-danger" onclick="removeRow(this)"><i class="fas fa-trash"></i></button>
+            </td>`;
+        tbody.appendChild(newRow);
+    }
+
+    updateTrainCount();
+}
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function randFloat(min, max, decimals = 1) {
+    const v = Math.random() * (max - min) + min;
+    return parseFloat(v.toFixed(decimals));
+}
+
+// Clear all data
+function clearAllData() {
+    document.getElementById('train-input-body').innerHTML = '';
+    document.getElementById('results-section').style.display = 'none';
+    document.getElementById('conflict-section').style.display = 'none';
+    updateTrainCount();
+}
+
+// Process batch
+async function processBatch() {
+    const rows = document.querySelectorAll('#train-input-body tr');
+    
+    if (rows.length === 0) {
+        alert('Please add at least one train to process');
+        return;
+    }
+    
+    // Collect train data
+    trainData = [];
+    rows.forEach(row => {
+        const inputs = row.querySelectorAll('input');
+        const select = row.querySelector('select');
+        
+        trainData.push({
+            train_id: inputs[0].value,
+            arrival_time: inputs[1].value,
+            train_type: select.value,
+            priority: parseInt(inputs[2].value),
+            dwell_time_min: parseInt(inputs[3].value),
+            length_km: parseFloat(inputs[4].value),
+            speed_kmph: parseInt(inputs[5].value),
+            headway_buffer_min: parseInt(inputs[6].value)
+        });
+    });
+    
+    // Sort trains by arrival time and priority
+    trainData.sort((a, b) => {
+        const timeDiff = new Date(a.arrival_time) - new Date(b.arrival_time);
+        if (timeDiff !== 0) return timeDiff;
+        return a.priority - b.priority;
+    });
+    
+    // Process allocation with conflict detection
+    processedResults = allocateTracksWithConflictResolution(trainData);
+    
+    // Display results
+    displayResults(processedResults);
+}
+
+// Allocate tracks with conflict resolution
+function allocateTracksWithConflictResolution(trains) {
+    const results = [];
+    const trackOccupancy = {
+        main_in: Array(4).fill(null).map(() => []),
+        loop: Array(14).fill(null).map(() => []),  // Loop lines are platforms where trains park
+        main_out: Array(12).fill(null).map(() => [])
+    };
+    
+    trains.forEach((train, index) => {
+        const arrivalTime = new Date(train.arrival_time);
+        const departureTime = new Date(arrivalTime.getTime() + train.dwell_time_min * 60000);
+        
+        // ALL trains need:
+        // 1. Main IN track to enter the station
+        // 2. Loop line (platform) to park for passenger boarding/alighting or goods loading/unloading
+        // 3. Main OUT track to exit the station
+        
+        // Find available Main IN track
+        const mainInTrack = findAvailableTrack(trackOccupancy.main_in, arrivalTime, departureTime);
+        
+        // Find available Loop line (platform) - ALL trains need this
+        const loopTrack = findAvailableTrack(trackOccupancy.loop, arrivalTime, departureTime);
+        
+        // Find available Main OUT track
+        const mainOutTrack = findAvailableTrack(trackOccupancy.main_out, arrivalTime, departureTime);
+        
+        // Record allocation
+        if (mainInTrack !== null) {
+            trackOccupancy.main_in[mainInTrack].push({
+                train_id: train.train_id,
+                arrival: arrivalTime,
+                departure: departureTime
+            });
+        }
+        
+        if (loopTrack !== null) {
+            trackOccupancy.loop[loopTrack].push({
+                train_id: train.train_id,
+                arrival: arrivalTime,
+                departure: departureTime
+            });
+        }
+        
+        if (mainOutTrack !== null) {
+            trackOccupancy.main_out[mainOutTrack].push({
+                train_id: train.train_id,
+                arrival: arrivalTime,
+                departure: departureTime
+            });
+        }
+        
+        // Check for conflicts
+        const conflicts = checkConflicts(train, mainInTrack, loopTrack, mainOutTrack, trackOccupancy);
+        
+        results.push({
+            ...train,
+            main_line_in: mainInTrack !== null ? mainInTrack : 'N/A',
+            loop_line: loopTrack !== null ? loopTrack : 'N/A',
+            main_line_out: mainOutTrack !== null ? mainOutTrack : 'N/A',
+            conflicts: conflicts.length,
+            status: conflicts.length === 0 ? 'OK' : 'Conflict',
+            conflict_details: conflicts
+        });
+    });
+    
+    return results;
+}
+
+// Find available track
+function findAvailableTrack(tracks, arrivalTime, departureTime) {
+    for (let i = 0; i < tracks.length; i++) {
+        let isAvailable = true;
+        
+        for (let occupation of tracks[i]) {
+            // Check if there's a time overlap with buffer
+            const bufferTime = 5 * 60000; // 5 minute buffer
+            if (!(departureTime.getTime() + bufferTime < occupation.arrival.getTime() || 
+                  arrivalTime.getTime() > occupation.departure.getTime() + bufferTime)) {
+                isAvailable = false;
+                break;
+            }
+        }
+        
+        if (isAvailable) {
+            return i;
+        }
+    }
+    
+    // If no track available, return null to indicate conflict
+    return null;
+}
+
+// Check for conflicts
+function checkConflicts(train, mainIn, loop, mainOut, occupancy) {
+    const conflicts = [];
+    
+    if (mainIn === null || mainIn === 'N/A') {
+        conflicts.push('No Main IN track available');
+    }
+    
+    // ALL trains need loop line (platform)
+    if (loop === null || loop === 'N/A') {
+        conflicts.push('No Loop line (platform) available');
+    }
+    
+    if (mainOut === null || mainOut === 'N/A') {
+        conflicts.push('No Main OUT track available');
+    }
+    
+    return conflicts;
+}
+
+// Display results
+function displayResults(results) {
+    const resultsBody = document.getElementById('results-body');
+    resultsBody.innerHTML = '';
+    
+    results.forEach((result, index) => {
+        const statusClass = result.status === 'OK' ? 'success' : 'danger';
+        const statusIcon = result.status === 'OK' ? 'check-circle' : 'exclamation-triangle';
+        
+        const row = document.createElement('tr');
+        row.innerHTML = `
+            <td>${index + 1}</td>
+            <td><strong>${result.train_id}</strong></td>
+            <td>${new Date(result.arrival_time).toLocaleString()}</td>
+            <td>${result.train_type}</td>
+            <td><span class="badge bg-primary">${result.priority}</span></td>
+            <td><span class="badge bg-info">${result.main_line_in !== 'N/A' ? `Track ${result.main_line_in + 1}` : 'N/A'}</span></td>
+            <td><span class="badge bg-warning text-dark">${result.loop_line !== 'N/A' ? `Platform ${result.loop_line + 1}` : 'N/A'}</span></td>
+            <td><span class="badge bg-success">${result.main_line_out !== 'N/A' ? `Track ${result.main_line_out + 1}` : 'N/A'}</span></td>
+            <td>${result.conflicts}</td>
+            <td>
+                <span class="badge bg-${statusClass}">
+                    <i class="fas fa-${statusIcon} me-1"></i>${result.status}
+                </span>
+            </td>
+        `;
+        resultsBody.appendChild(row);
+    });
+    
+    // Update results count
+    document.getElementById('results-count').textContent = `${results.length} Trains Processed`;
+    
+    // Show results section
+    document.getElementById('results-section').style.display = 'block';
+    
+    // Show conflict report if any
+    const conflictTrains = results.filter(r => r.conflicts > 0);
+    if (conflictTrains.length > 0) {
+        displayConflictReport(conflictTrains);
+    } else {
+        document.getElementById('conflict-section').style.display = 'none';
+    }
+    
+    // Scroll to results
+    document.getElementById('results-section').scrollIntoView({ behavior: 'smooth' });
+}
+
+// Display conflict report
+function displayConflictReport(conflictTrains) {
+    const reportDiv = document.getElementById('conflict-report');
+    
+    let reportHTML = `
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            <strong>${conflictTrains.length} trains have conflicts that need resolution</strong>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>Train ID</th>
+                        <th>Conflict Details</th>
+                        <th>Suggested Resolution</th>
+                    </tr>
+                </thead>
+                <tbody>
+    `;
+    
+    conflictTrains.forEach(train => {
+        reportHTML += `
+            <tr>
+                <td><strong>${train.train_id}</strong></td>
+                <td>${train.conflict_details.join(', ')}</td>
+                <td>
+                    <small class="text-muted">
+                        Consider adjusting arrival time or using alternate routing
+                    </small>
+                </td>
+            </tr>
+        `;
+    });
+    
+    reportHTML += `
+                </tbody>
+            </table>
+        </div>
+    `;
+    
+    reportDiv.innerHTML = reportHTML;
+    document.getElementById('conflict-section').style.display = 'block';
+}
+
+// Export results to CSV
+function exportResults() {
+    if (processedResults.length === 0) {
+        alert('No results to export. Please process the batch first.');
+        return;
+    }
+    
+    // Create CSV content
+    let csvContent = 'Train ID,Arrival Time,Train Type,Priority,Dwell Time (min),Length (km),Speed (km/h),Headway Buffer (min),Main Line IN,Loop Line,Main Line OUT,Conflicts,Status\n';
+    
+    processedResults.forEach(result => {
+        csvContent += `${result.train_id},${result.arrival_time},${result.train_type},${result.priority},${result.dwell_time_min},${result.length_km},${result.speed_kmph},${result.headway_buffer_min},${result.main_line_in},${result.loop_line},${result.main_line_out},${result.conflicts},${result.status}\n`;
+    });
+    
+    // Create download link
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `train_batch_results_${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
+    
+    alert('Results exported successfully!');
+}
+
+// Initialize with one row
+document.addEventListener('DOMContentLoaded', function() {
+    addTrainRow();
+});
+</script>
+{% endblock %}

@@ -1,0 +1,276 @@
+{% extends "base_clean.html" %}
+
+{% block title %}Train Prediction - Smart Railway Control System{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">AI Track Prediction</h1>
+                    <p class="page-subtitle">Use advanced machine learning to predict optimal track allocation</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <span class="status-indicator status-online">
+                        <i class="fas fa-brain me-1" style="font-size: 0.5rem;"></i>
+                        AI Model Ready
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prediction Form -->
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-train me-2"></i>
+                        Train Information
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <form id="prediction-form">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label for="train-id" class="form-label">Train ID</label>
+                                <input type="text" class="form-control" id="train-id" placeholder="e.g., EXP001" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="train-type" class="form-label">Train Type</label>
+                                <select class="form-control" id="train-type" required>
+                                    <option value="">Select train type</option>
+                                    <option value="express">Express</option>
+                                    <option value="passenger">Passenger</option>
+                                    <option value="local">Local</option>
+                                    <option value="goods">Goods</option>
+                                    <option value="freight">Freight</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="priority" class="form-label">Priority (1-5)</label>
+                                <input type="number" class="form-control" id="priority" min="1" max="5" value="3" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="speed" class="form-label">Speed (km/h)</label>
+                                <input type="number" class="form-control" id="speed" min="40" max="200" value="100" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="length" class="form-label">Train Length (m)</label>
+                                <input type="number" class="form-control" id="length" min="50" max="1000" value="400" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="dwell-time" class="form-label">Dwell Time (min)</label>
+                                <input type="number" class="form-control" id="dwell-time" min="1" max="60" value="10" required>
+                            </div>
+                            <div class="col-12 mt-4">
+                                <button type="submit" class="btn btn-primary btn-lg w-100">
+                                    <i class="fas fa-magic me-2"></i>
+                                    Predict Optimal Track Allocation
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Prediction Result -->
+    <div class="row justify-content-center mt-5" id="prediction-result" style="display: none;">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Prediction Results
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-primary bg-opacity-10 rounded">
+                                <h3 class="text-primary mb-2" id="main-in-track">-</h3>
+                                <p class="mb-0 small text-secondary">Main IN Track</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-success bg-opacity-10 rounded">
+                                <h3 class="text-success mb-2" id="platform-track">-</h3>
+                                <p class="mb-0 small text-secondary">Platform Track</p>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center p-3 bg-warning bg-opacity-10 rounded">
+                                <h3 class="text-warning mb-2" id="confidence-score">-</h3>
+                                <p class="mb-0 small text-secondary">Confidence Score</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4">
+                        <h6>Allocation Details</h6>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <tbody id="allocation-details">
+                                    <!-- Will be populated by JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Section -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        How It Works
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-primary bg-opacity-10 rounded p-2 me-3">
+                                    <i class="fas fa-database text-primary"></i>
+                                </div>
+                                <div>
+                                    <h6>Data Analysis</h6>
+                                    <p class="text-secondary mb-0 small">Our AI analyzes train characteristics, current track occupancy, and operational constraints.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-success bg-opacity-10 rounded p-2 me-3">
+                                    <i class="fas fa-brain text-success"></i>
+                                </div>
+                                <div>
+                                    <h6>ML Prediction</h6>
+                                    <p class="text-secondary mb-0 small">Advanced machine learning models predict the optimal track allocation considering safety and efficiency.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-warning bg-opacity-10 rounded p-2 me-3">
+                                    <i class="fas fa-route text-warning"></i>
+                                </div>
+                                <div>
+                                    <h6>Route Optimization</h6>
+                                    <p class="text-secondary mb-0 small">The system provides the best track allocation with confidence scores and alternative options.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.getElementById('prediction-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Get form data
+    const formData = {
+        train_id: document.getElementById('train-id').value,
+        train_type: document.getElementById('train-type').value,
+        priority: parseInt(document.getElementById('priority').value),
+        speed_kmph: parseInt(document.getElementById('speed').value),
+        length_km: parseInt(document.getElementById('length').value),
+        dwell_time_min: parseInt(document.getElementById('dwell-time').value)
+    };
+    
+    // Show loading state
+    const submitBtn = this.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Processing...';
+    submitBtn.disabled = true;
+    
+    // Make API call
+    fetch('/api/predict', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(formData)
+    })
+    .then(response => response.json())
+    .then(data => {
+        // Display results
+        displayPredictionResults(data);
+        
+        // Reset button
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Error making prediction. Please try again.');
+        
+        // Reset button
+        submitBtn.innerHTML = originalText;
+        submitBtn.disabled = false;
+    });
+});
+
+function displayPredictionResults(data) {
+    // Show result section
+    document.getElementById('prediction-result').style.display = 'block';
+    
+    // Update summary cards
+    document.getElementById('main-in-track').textContent = data.recommended_allocation.main_in;
+    document.getElementById('platform-track').textContent = data.recommended_allocation.main_out || 'N/A';
+    document.getElementById('confidence-score').textContent = Math.round(data.confidence_scores.main_in * 100) + '%';
+    
+    // Update details table
+    const detailsTable = document.getElementById('allocation-details');
+    detailsTable.innerHTML = `
+        <tr>
+            <td><strong>Train ID:</strong></td>
+            <td>${data.train_id}</td>
+        </tr>
+        <tr>
+            <td><strong>Train Type:</strong></td>
+            <td>${data.train_type}</td>
+        </tr>
+        <tr>
+            <td><strong>Recommended Main IN Track:</strong></td>
+            <td>${data.recommended_allocation.main_in}</td>
+        </tr>
+        <tr>
+            <td><strong>Recommended Platform Track:</strong></td>
+            <td>${data.recommended_allocation.main_out || 'Not Required'}</td>
+        </tr>
+        <tr>
+            <td><strong>Loop Track (if needed):</strong></td>
+            <td>${data.recommended_allocation.loop || 'Not Required'}</td>
+        </tr>
+        <tr>
+            <td><strong>Constraint Violations:</strong></td>
+            <td>${data.constraint_violations}</td>
+        </tr>
+        <tr>
+            <td><strong>Prediction Method:</strong></td>
+            <td>${data.method}</td>
+        </tr>
+    `;
+    
+    // Scroll to results
+    document.getElementById('prediction-result').scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+{% endblock %}

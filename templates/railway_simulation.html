@@ -1,0 +1,745 @@
+{% extends "base_clean.html" %}
+
+{% block title %}Professional Railway Interlocking Control Panel{% endblock %}
+
+{% block content %}
+<link href="{{ url_for('static', filename='css/realistic-railway-panel.css') }}" rel=\"stylesheet\">
+
+<div class="container-fluid">
+    <!-- Main Control Panel Header -->
+    <div class="railway-control-panel">
+        <div class="panel-content">
+            <!-- System Status Header -->
+            <div class="row mb-3">
+                <div class="col-12">
+                    <div class="control-section">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div class="d-flex align-items-center">
+                                <div class="status-indicator active me-3"></div>
+                                <div>
+                                    <h2 class="control-section-title mb-1">CENTRAL INTERLOCKING CONTROL SYSTEM</h2>
+                                    <p class="text-muted mb-0">Station Junction - Line A/B/C - Signal Box Control</p>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="text-center">
+                                    <div class="control-label">SYSTEM TIME</div>
+                                    <div class="text-warning h5" id="system-clock"></div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="control-label">ACTIVE ROUTES</div>
+                                    <div class="text-success h5" id="route-counter">0</div>
+                                </div>
+                                <div class="text-center">
+                                    <div class="control-label">MODE</div>
+                                    <button class="control-button active" id="system-mode-btn" onclick="toggleSystemMode()">AUTO</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Track Layout Display -->
+            <div class="row">
+                <div class="col-lg-9">
+                    <div class="control-section">
+                        <div class="control-section-title">TRACK LAYOUT & SIGNAL CONTROL</div>
+                        <div class="route-display-board">
+                            <div class="track-layout-grid" id="main-track-display">
+                                <!-- This will be populated by JavaScript to create the realistic track layout -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Route Control Panel -->
+                    <div class="control-section">
+                        <div class="control-section-title">ROUTE SETTING & CONTROL</div>
+                        <div class="control-row">
+                            <div class="control-label">PLATFORM ROUTES:</div>
+                            <button class="control-button" onclick="setRoute('P1-UP')" data-route="P1-UP">P1 UP</button>
+                            <button class="control-button" onclick="setRoute('P1-DN')" data-route="P1-DN">P1 DN</button>
+                            <button class="control-button" onclick="setRoute('P2-UP')" data-route="P2-UP">P2 UP</button>
+                            <button class="control-button" onclick="setRoute('P2-DN')" data-route="P2-DN">P2 DN</button>
+                            <button class="control-button" onclick="setRoute('P3-UP')" data-route="P3-UP">P3 UP</button>
+                            <button class="control-button" onclick="setRoute('P3-DN')" data-route="P3-DN">P3 DN</button>
+                        </div>
+                        <div class="control-row mt-2">
+                            <div class="control-label">LOOP & GOODS:</div>
+                            <button class="control-button" onclick="setRoute('LOOP-1')" data-route="LOOP-1">LOOP 1</button>
+                            <button class="control-button" onclick="setRoute('LOOP-2')" data-route="LOOP-2">LOOP 2</button>
+                            <button class="control-button" onclick="setRoute('GOODS-1')" data-route="GOODS-1">GOODS 1</button>
+                            <button class="control-button" onclick="setRoute('GOODS-2')" data-route="GOODS-2">GOODS 2</button>
+                        </div>
+                        <div class="control-row mt-2">
+                            <div class="control-label">EMERGENCY:</div>
+                            <button class="control-button danger" onclick="emergencyStop()">EMERGENCY STOP</button>
+                            <button class="control-button warning" onclick="clearAllRoutes()">CLEAR ALL ROUTES</button>
+                            <button class="control-button warning" onclick="resetSystem()">SYSTEM RESET</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Signal & Points Control Panel -->
+                <div class="col-lg-3">
+                    <!-- Signal Control -->
+                    <div class="control-section">
+                        <div class="control-section-title">SIGNAL CONTROL</div>
+                        <div id="signal-control-panel">
+                            <!-- Main Line Signals -->
+                            <div class="control-row mb-3">
+                                <div class="control-label">MAIN SIGNALS:</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2 mb-3">
+                                <div class="signal-post" onclick="cycleSignal('S1')">
+                                    <div class="signal-mast"></div>
+                                    <div class="signal-head">
+                                        <div class="signal-light red on" id="S1-red"></div>
+                                        <div class="signal-light yellow off" id="S1-yellow"></div>
+                                        <div class="signal-light green off" id="S1-green"></div>
+                                    </div>
+                                    <small class="text-light">S1</small>
+                                </div>
+                                <div class="signal-post" onclick="cycleSignal('S2')">
+                                    <div class="signal-mast"></div>
+                                    <div class="signal-head">
+                                        <div class="signal-light red on" id="S2-red"></div>
+                                        <div class="signal-light yellow off" id="S2-yellow"></div>
+                                        <div class="signal-light green off" id="S2-green"></div>
+                                    </div>
+                                    <small class="text-light">S2</small>
+                                </div>
+                                <div class="signal-post" onclick="cycleSignal('S3')">
+                                    <div class="signal-mast"></div>
+                                    <div class="signal-head">
+                                        <div class="signal-light red on" id="S3-red"></div>
+                                        <div class="signal-light yellow off" id="S3-yellow"></div>
+                                        <div class="signal-light green off" id="S3-green"></div>
+                                    </div>
+                                    <small class="text-light">S3</small>
+                                </div>
+                            </div>
+
+                            <!-- Platform Signals -->
+                            <div class="control-row mb-2">
+                                <div class="control-label">PLATFORM SIGNALS:</div>
+                            </div>
+                            <div class="d-flex flex-wrap gap-2">
+                                <div class="signal-post" onclick="cycleSignal('P1')">
+                                    <div class="signal-mast"></div>
+                                    <div class="signal-head">
+                                        <div class="signal-light red on" id="P1-red"></div>
+                                        <div class="signal-light green off" id="P1-green"></div>
+                                    </div>
+                                    <small class="text-light">P1</small>
+                                </div>
+                                <div class="signal-post" onclick="cycleSignal('P2')">
+                                    <div class="signal-mast"></div>
+                                    <div class="signal-head">
+                                        <div class="signal-light red on" id="P2-red"></div>
+                                        <div class="signal-light green off" id="P2-green"></div>
+                                    </div>
+                                    <small class="text-light">P2</small>
+                                </div>
+                                <div class="signal-post" onclick="cycleSignal('P3')">
+                                    <div class="signal-mast"></div>
+                                    <div class="signal-head">
+                                        <div class="signal-light red on" id="P3-red"></div>
+                                        <div class="signal-light green off" id="P3-green"></div>
+                                    </div>
+                                    <small class="text-light">P3</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Points/Switch Control -->
+                    <div class="control-section">
+                        <div class="control-section-title">POINTS CONTROL</div>
+                        <div class="control-row mb-2">
+                            <div class="control-label">JUNCTION POINTS:</div>
+                        </div>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button class="control-button" onclick="togglePoint('101')" id="point-101">101 N</button>
+                            <button class="control-button" onclick="togglePoint('102')" id="point-102">102 N</button>
+                            <button class="control-button" onclick="togglePoint('103')" id="point-103">103 N</button>
+                            <button class="control-button" onclick="togglePoint('104')" id="point-104">104 N</button>
+                        </div>
+                    </div>
+
+                    <!-- Track Circuit Status -->
+                    <div class="control-section">
+                        <div class="control-section-title">TRACK CIRCUITS</div>
+                        <div id="track-circuit-display">
+                            <div class="control-row mb-2">
+                                <div class="control-label">APPROACH:</div>
+                                <div class="status-indicator" id="tc-app-1"></div>
+                                <div class="status-indicator" id="tc-app-2"></div>
+                                <div class="status-indicator" id="tc-app-3"></div>
+                                <div class="status-indicator" id="tc-app-4"></div>
+                            </div>
+                            <div class="control-row mb-2">
+                                <div class="control-label">PLATFORMS:</div>
+                                <div class="status-indicator" id="tc-p1"></div>
+                                <div class="status-indicator" id="tc-p2"></div>
+                                <div class="status-indicator" id="tc-p3"></div>
+                            </div>
+                            <div class="control-row">
+                                <div class="control-label">LOOP/GOODS:</div>
+                                <div class="status-indicator" id="tc-loop1"></div>
+                                <div class="status-indicator" id="tc-loop2"></div>
+                                <div class="status-indicator" id="tc-goods"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Train Detection & Control -->
+                    <div class="control-section">
+                        <div class="control-section-title">TRAIN DETECTION</div>
+                        <form id="train-dispatch-form">
+                            <div class="control-row mb-2">
+                                <input type="text" class="form-control form-control-sm" id="train-id" 
+                                       placeholder="Train Number" style="background: #333; color: #00ff00; border: 1px solid #555;">
+                            </div>
+                            <div class="control-row mb-2">
+                                <select class="form-select form-select-sm" id="train-type" 
+                                        style="background: #333; color: #00ff00; border: 1px solid #555;">
+                                    <option value="express">Express Passenger</option>
+                                    <option value="passenger">Passenger</option>
+                                    <option value="local">Local/EMU</option>
+                                    <option value="goods">Goods Train</option>
+                                    <option value="freight">Freight</option>
+                                    <option value="maint">Maintenance</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="control-button active w-100">
+                                DISPATCH TRAIN
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Event Log & System Status -->
+            <div class="row mt-3">
+                <div class="col-lg-8">
+                    <div class="control-section">
+                        <div class="control-section-title">SYSTEM EVENT LOG</div>
+                        <div class="event-log-terminal" id="event-log">
+                            <div class="text-success">SYSTEM> Railway Interlocking Control System v2.1 initialized</div>
+                            <div class="text-success">SYSTEM> All signals set to DANGER - System in SAFE mode</div>
+                            <div class="text-info">SYSTEM> Awaiting operator commands...</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="control-section">
+                        <div class="control-section-title">SYSTEM STATUS</div>
+                        <div class="control-row">
+                            <div class="control-label">POWER SUPPLY:</div>
+                            <div class="status-indicator active"></div>
+                            <span class="text-success small">NORMAL</span>
+                        </div>
+                        <div class="control-row">
+                            <div class="control-label">COMMUNICATIONS:</div>
+                            <div class="status-indicator active"></div>
+                            <span class="text-success small">ONLINE</span>
+                        </div>
+                        <div class="control-row">
+                            <div class="control-label">INTERLOCKING:</div>
+                            <div class="status-indicator active"></div>
+                            <span class="text-success small">ACTIVE</span>
+                        </div>
+                        <div class="control-row">
+                            <div class="control-label">ACTIVE TRAINS:</div>
+                            <span class="text-warning h6" id="train-count">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Professional Railway Control System JavaScript
+// Realistic signaling and interlocking logic
+
+let railwaySystem = {
+    mode: 'AUTO',
+    signals: {
+        'S1': { red: true, yellow: false, green: false },
+        'S2': { red: true, yellow: false, green: false },
+        'S3': { red: true, yellow: false, green: false },
+        'P1': { red: true, green: false },
+        'P2': { red: true, green: false },
+        'P3': { red: true, green: false }
+    },
+    points: {
+        '101': 'N', '102': 'N', '103': 'N', '104': 'N'
+    },
+    trackCircuits: {
+        'app-1': false, 'app-2': false, 'app-3': false, 'app-4': false,
+        'p1': false, 'p2': false, 'p3': false,
+        'loop1': false, 'loop2': false, 'goods': false
+    },
+    routes: {},
+    trains: {},
+    eventLog: []
+};
+
+// Initialize the system
+function initializeRailwaySystem() {
+    updateSystemClock();
+    createTrackLayout();
+    logEvent('SYSTEM', 'Professional Railway Control System initialized', 'success');
+    logEvent('SYSTEM', 'All signals at DANGER - Safe interlocking active', 'info');
+    
+    // Start system updates
+    setInterval(updateSystemClock, 1000);
+    setInterval(simulateTrainMovement, 5000);
+    setInterval(updateTrackCircuits, 2000);
+    
+    // Add some initial activity for demonstration
+    setTimeout(() => {
+        simulateIncomingTrain('12345', 'express');
+    }, 3000);
+}
+
+// Create realistic track layout
+function createTrackLayout() {
+    const display = document.getElementById('main-track-display');
+    
+    const layoutHTML = `
+        <!-- Main approach lines -->
+        <div class="track-element" style="grid-column: 1/3; grid-row: 2;">
+            <div class="track-line horizontal clear" id="approach-1"></div>
+            <small class="text-light">UP MAIN</small>
+        </div>
+        <div class="track-element" style="grid-column: 1/3; grid-row: 3;">
+            <div class="track-line horizontal clear" id="approach-2"></div>
+            <small class="text-light">DN MAIN</small>
+        </div>
+        <div class="track-element" style="grid-column: 1/3; grid-row: 4;">
+            <div class="track-line horizontal clear" id="approach-3"></div>
+            <small class="text-light">LOOP LINE</small>
+        </div>
+        <div class="track-element" style="grid-column: 1/3; grid-row: 5;">
+            <div class="track-line horizontal clear" id="approach-4"></div>
+            <small class="text-light">GOODS LINE</small>
+        </div>
+
+        <!-- Junction/Interlocking area -->
+        <div class="track-element" style="grid-column: 4/6; grid-row: 2/6;">
+            <div style="border: 2px dashed #666; padding: 20px; border-radius: 10px; text-align: center;">
+                <div class="control-section-title" style="font-size: 14px; margin-bottom: 10px;">JUNCTION</div>
+                <div class="control-section-title" style="font-size: 14px; margin-bottom: 5px;">INTERLOCKING</div>
+                <div class="d-flex justify-content-center gap-2 mt-2">
+                    <div class="signal-light red on" style="width: 12px; height: 12px;"></div>
+                    <div class="signal-light yellow off" style="width: 12px; height: 12px;"></div>
+                    <div class="signal-light green off" style="width: 12px; height: 12px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Platform tracks -->
+        <div class="track-element" style="grid-column: 7/10; grid-row: 1;">
+            <div class="platform-indicator" id="platform-1">PLATFORM 1</div>
+            <div class="track-line horizontal clear" id="platform-track-1"></div>
+        </div>
+        <div class="track-element" style="grid-column: 7/10; grid-row: 2;">
+            <div class="platform-indicator" id="platform-2">PLATFORM 2</div>
+            <div class="track-line horizontal clear" id="platform-track-2"></div>
+        </div>
+        <div class="track-element" style="grid-column: 7/10; grid-row: 3;">
+            <div class="platform-indicator" id="platform-3">PLATFORM 3</div>
+            <div class="track-line horizontal clear" id="platform-track-3"></div>
+        </div>
+        <div class="track-element" style="grid-column: 7/10; grid-row: 4;">
+            <div class="platform-indicator" id="platform-4">PLATFORM 4</div>
+            <div class="track-line horizontal clear" id="platform-track-4"></div>
+        </div>
+
+        <!-- Loop and goods sidings -->
+        <div class="track-element" style="grid-column: 4/8; grid-row: 7;">
+            <div class="track-line horizontal clear" id="loop-track-1"></div>
+            <small class="text-light">LOOP SIDING 1</small>
+        </div>
+        <div class="track-element" style="grid-column: 4/8; grid-row: 8;">
+            <div class="track-line horizontal clear" id="loop-track-2"></div>
+            <small class="text-light">LOOP SIDING 2</small>
+        </div>
+        <div class="track-element" style="grid-column: 9/12; grid-row: 7;">
+            <div class="track-line horizontal clear" id="goods-track-1"></div>
+            <small class="text-light">GOODS SIDING</small>
+        </div>
+
+        <!-- Signal positions -->
+        <div class="track-element" style="grid-column: 3; grid-row: 2;">
+            <div class="signal-light red on" style="width: 14px; height: 14px;"></div>
+            <small class="text-light">S1</small>
+        </div>
+        <div class="track-element" style="grid-column: 3; grid-row: 3;">
+            <div class="signal-light red on" style="width: 14px; height: 14px;"></div>
+            <small class="text-light">S2</small>
+        </div>
+        <div class="track-element" style="grid-column: 6; grid-row: 1;">
+            <div class="signal-light red on" style="width: 14px; height: 14px;"></div>
+            <small class="text-light">P1</small>
+        </div>
+        <div class="track-element" style="grid-column: 6; grid-row: 2;">
+            <div class="signal-light red on" style="width: 14px; height: 14px;"></div>
+            <small class="text-light">P2</small>
+        </div>
+    `;
+    
+    display.innerHTML = layoutHTML;
+}
+
+// Update system clock
+function updateSystemClock() {
+    const now = new Date();
+    const timeString = now.toLocaleTimeString('en-GB', { hour12: false });
+    document.getElementById('system-clock').textContent = timeString;
+}
+
+// Cycle signal aspects
+function cycleSignal(signalId) {
+    if (railwaySystem.mode !== 'AUTO') {
+        // In manual mode, allow signal cycling
+        const signal = railwaySystem.signals[signalId];
+        if (signal.red) {
+            // Red to Yellow
+            setSignalAspect(signalId, 'yellow');
+            logEvent('SIGNAL', `Signal ${signalId} changed to CAUTION`, 'warning');
+        } else if (signal.yellow) {
+            // Yellow to Green
+            setSignalAspect(signalId, 'green');
+            logEvent('SIGNAL', `Signal ${signalId} changed to PROCEED`, 'success');
+        } else {
+            // Green to Red
+            setSignalAspect(signalId, 'red');
+            logEvent('SIGNAL', `Signal ${signalId} changed to DANGER`, 'warning');
+        }
+    } else {
+        logEvent('ERROR', 'Signals locked in AUTO mode - Use route setting', 'error');
+    }
+}
+
+// Set signal aspect
+function setSignalAspect(signalId, aspect) {
+    const signal = railwaySystem.signals[signalId];
+    
+    // Reset all aspects
+    signal.red = false;
+    signal.yellow = false;
+    signal.green = false;
+    
+    // Set new aspect
+    signal[aspect] = true;
+    
+    // Update UI
+    ['red', 'yellow', 'green'].forEach(color => {
+        const element = document.getElementById(`${signalId}-${color}`);
+        if (element) {
+            element.className = `signal-light ${color} ${signal[color] ? 'on' : 'off'}`;
+        }
+    });
+}
+
+// Toggle system mode
+function toggleSystemMode() {
+    railwaySystem.mode = railwaySystem.mode === 'AUTO' ? 'MANUAL' : 'AUTO';
+    const btn = document.getElementById('system-mode-btn');
+    btn.textContent = railwaySystem.mode;
+    btn.className = railwaySystem.mode === 'AUTO' ? 'control-button active' : 'control-button warning';
+    logEvent('SYSTEM', `Control mode changed to ${railwaySystem.mode}`, 'info');
+}
+
+// Set route
+function setRoute(routeId) {
+    if (railwaySystem.routes[routeId]) {
+        // Clear route
+        delete railwaySystem.routes[routeId];
+        document.querySelector(`[data-route="${routeId}"]`).className = 'control-button';
+        logEvent('ROUTE', `Route ${routeId} cleared`, 'warning');
+    } else {
+        // Set route
+        railwaySystem.routes[routeId] = {
+            id: routeId,
+            timestamp: Date.now(),
+            locked: false
+        };
+        document.querySelector(`[data-route="${routeId}"]`).className = 'control-button active';
+        logEvent('ROUTE', `Route ${routeId} set and proved`, 'success');
+        
+        // Auto clear appropriate signals in AUTO mode
+        if (railwaySystem.mode === 'AUTO') {
+            setTimeout(() => autoSetSignalsForRoute(routeId), 1000);
+        }
+    }
+    
+    updateRouteCounter();
+}
+
+// Auto set signals for route
+function autoSetSignalsForRoute(routeId) {
+    if (routeId.includes('P1')) {
+        setSignalAspect('P1', 'green');
+        setSignalAspect('S1', 'yellow');
+    } else if (routeId.includes('P2')) {
+        setSignalAspect('P2', 'green');
+        setSignalAspect('S2', 'yellow');
+    } else if (routeId.includes('P3')) {
+        setSignalAspect('P3', 'green');
+        setSignalAspect('S3', 'yellow');
+    } else if (routeId.includes('LOOP')) {
+        setSignalAspect('S1', 'yellow');
+    }
+    logEvent('SIGNAL', `Auto signal clearance for route ${routeId}`, 'success');
+}
+
+// Toggle point position
+function togglePoint(pointId) {
+    const currentPos = railwaySystem.points[pointId];
+    const newPos = currentPos === 'N' ? 'R' : 'N';
+    railwaySystem.points[pointId] = newPos;
+    
+    const btn = document.getElementById(`point-${pointId}`);
+    btn.textContent = `${pointId} ${newPos}`;
+    btn.className = newPos === 'N' ? 'control-button' : 'control-button warning';
+    
+    logEvent('POINTS', `Point ${pointId} moved to ${newPos === 'N' ? 'NORMAL' : 'REVERSE'}`, 'info');
+}
+
+// Emergency stop
+function emergencyStop() {
+    // Set all signals to red
+    Object.keys(railwaySystem.signals).forEach(signalId => {
+        setSignalAspect(signalId, 'red');
+    });
+    
+    // Clear all routes
+    railwaySystem.routes = {};
+    document.querySelectorAll('[data-route]').forEach(btn => {
+        btn.className = 'control-button';
+    });
+    
+    logEvent('EMERGENCY', '*** EMERGENCY STOP ACTIVATED ***', 'error');
+    logEvent('EMERGENCY', 'All signals at DANGER - All routes cancelled', 'error');
+    updateRouteCounter();
+}
+
+// Clear all routes
+function clearAllRoutes() {
+    railwaySystem.routes = {};
+    document.querySelectorAll('[data-route]').forEach(btn => {
+        btn.className = 'control-button';
+    });
+    
+    // Return signals to danger
+    Object.keys(railwaySystem.signals).forEach(signalId => {
+        setSignalAspect(signalId, 'red');
+    });
+    
+    logEvent('ROUTE', 'All routes cleared - System returned to SAFE state', 'warning');
+    updateRouteCounter();
+}
+
+// Reset system
+function resetSystem() {
+    clearAllRoutes();
+    
+    // Reset points to normal
+    Object.keys(railwaySystem.points).forEach(pointId => {
+        railwaySystem.points[pointId] = 'N';
+        const btn = document.getElementById(`point-${pointId}`);
+        if (btn) {
+            btn.textContent = `${pointId} N`;
+            btn.className = 'control-button';
+        }
+    });
+    
+    // Clear track circuits
+    Object.keys(railwaySystem.trackCircuits).forEach(tcId => {
+        railwaySystem.trackCircuits[tcId] = false;
+        updateTrackCircuitDisplay(tcId, false);
+    });
+    
+    // Clear trains
+    railwaySystem.trains = {};
+    updateTrainCount();
+    
+    logEvent('SYSTEM', 'System reset completed - All systems SAFE', 'success');
+}
+
+// Simulate incoming train
+function simulateIncomingTrain(trainNumber, trainType) {
+    const trackCircuits = ['app-1', 'app-2', 'app-3', 'app-4'];
+    const availableTC = trackCircuits.find(tc => !railwaySystem.trackCircuits[tc]);
+    
+    if (availableTC) {
+        railwaySystem.trackCircuits[availableTC] = true;
+        railwaySystem.trains[trainNumber] = {
+            id: trainNumber,
+            type: trainType,
+            location: availableTC,
+            timestamp: Date.now()
+        };
+        
+        updateTrackCircuitDisplay(availableTC, true);
+        logEvent('TRAIN', `Train ${trainNumber} (${trainType}) detected on ${availableTC.toUpperCase()}`, 'info');
+        updateTrainCount();
+        
+        // Simulate train movement
+        setTimeout(() => moveTrainToPlatform(trainNumber), 8000);
+    }
+}
+
+// Move train to platform
+function moveTrainToPlatform(trainNumber) {
+    const train = railwaySystem.trains[trainNumber];
+    if (!train) return;
+    
+    // Clear approach track
+    railwaySystem.trackCircuits[train.location] = false;
+    updateTrackCircuitDisplay(train.location, false);
+    
+    // Move to platform
+    const platforms = ['p1', 'p2', 'p3'];
+    const availablePlatform = platforms.find(p => !railwaySystem.trackCircuits[p]);
+    
+    if (availablePlatform) {
+        railwaySystem.trackCircuits[availablePlatform] = true;
+        train.location = availablePlatform;
+        updateTrackCircuitDisplay(availablePlatform, true);
+        
+        // Update platform indicator
+        const platformElement = document.getElementById(`platform-${availablePlatform.substring(1)}`);
+        if (platformElement) {
+            platformElement.className = 'platform-indicator occupied';
+            platformElement.innerHTML = `PLATFORM ${availablePlatform.substring(1)}<br><small>${trainNumber}</small>`;
+        }
+        
+        logEvent('TRAIN', `Train ${trainNumber} arrived at ${availablePlatform.toUpperCase()}`, 'success');
+        
+        // Simulate departure
+        setTimeout(() => departTrain(trainNumber), 15000);
+    }
+}
+
+// Train departure
+function departTrain(trainNumber) {
+    const train = railwaySystem.trains[trainNumber];
+    if (!train) return;
+    
+    // Clear platform
+    railwaySystem.trackCircuits[train.location] = false;
+    updateTrackCircuitDisplay(train.location, false);
+    
+    const platformNum = train.location.substring(1);
+    const platformElement = document.getElementById(`platform-${platformNum}`);
+    if (platformElement) {
+        platformElement.className = 'platform-indicator';
+        platformElement.innerHTML = `PLATFORM ${platformNum}`;
+    }
+    
+    delete railwaySystem.trains[trainNumber];
+    updateTrainCount();
+    
+    logEvent('TRAIN', `Train ${trainNumber} departed from ${train.location.toUpperCase()}`, 'success');
+}
+
+// Update track circuit display
+function updateTrackCircuitDisplay(tcId, occupied) {
+    const element = document.getElementById(`tc-${tcId}`);
+    if (element) {
+        element.className = occupied ? 'status-indicator fault' : 'status-indicator';
+    }
+}
+
+// Update track circuits periodically
+function updateTrackCircuits() {
+    Object.keys(railwaySystem.trackCircuits).forEach(tcId => {
+        updateTrackCircuitDisplay(tcId, railwaySystem.trackCircuits[tcId]);
+    });
+}
+
+// Simulate train movement
+function simulateTrainMovement() {
+    // Randomly add trains for demonstration
+    if (Math.random() > 0.7 && Object.keys(railwaySystem.trains).length < 3) {
+        const types = ['express', 'passenger', 'local', 'goods'];
+        const type = types[Math.floor(Math.random() * types.length)];
+        const number = Math.floor(10000 + Math.random() * 90000).toString();
+        simulateIncomingTrain(number, type);
+    }
+}
+
+// Update counters
+function updateRouteCounter() {
+    document.getElementById('route-counter').textContent = Object.keys(railwaySystem.routes).length;
+}
+
+function updateTrainCount() {
+    document.getElementById('train-count').textContent = Object.keys(railwaySystem.trains).length;
+}
+
+// Log events
+function logEvent(system, message, type = 'info') {
+    const timestamp = new Date().toLocaleTimeString('en-GB', { hour12: false });
+    const logEntry = { timestamp, system, message, type };
+    
+    railwaySystem.eventLog.unshift(logEntry);
+    if (railwaySystem.eventLog.length > 100) {
+        railwaySystem.eventLog = railwaySystem.eventLog.slice(0, 100);
+    }
+    
+    updateEventLog();
+}
+
+// Update event log display
+function updateEventLog() {
+    const logElement = document.getElementById('event-log');
+    const logs = railwaySystem.eventLog.slice(0, 15);
+    
+    const logHTML = logs.map(log => {
+        let className = 'text-light';
+        if (log.type === 'error') className = 'text-danger';
+        else if (log.type === 'warning') className = 'text-warning';
+        else if (log.type === 'success') className = 'text-success';
+        else if (log.type === 'info') className = 'text-info';
+        
+        return `<div class="${className}">${log.timestamp} ${log.system}> ${log.message}</div>`;
+    }).join('');
+    
+    logElement.innerHTML = logHTML;
+    logElement.scrollTop = 0;
+}
+
+// Form handler for train dispatch
+document.addEventListener('DOMContentLoaded', function() {
+    const trainForm = document.getElementById('train-dispatch-form');
+    trainForm.addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const trainId = document.getElementById('train-id').value;
+        const trainType = document.getElementById('train-type').value;
+        
+        if (!trainId) {
+            logEvent('ERROR', 'Train number required for dispatch', 'error');
+            return;
+        }
+        
+        simulateIncomingTrain(trainId, trainType);
+        document.getElementById('train-id').value = '';
+    });
+    
+    // Initialize the system
+    initializeRailwaySystem();
+});
+</script>
+{% endblock %}

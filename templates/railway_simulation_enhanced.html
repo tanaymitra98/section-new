@@ -1,0 +1,809 @@
+{% extends 'base_clean.html' %}
+
+{% block title %}Railway Station Simulation - Enhanced{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-3">
+    <!-- Header -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <h2 class="mb-2">
+                <i class="fas fa-train me-2"></i>Railway Station Control Panel
+            </h2>
+            <div class="d-flex gap-3">
+                <span class="badge bg-info">4 Main IN Lines</span>
+                <span class="badge bg-warning text-dark">14 Platform Tracks</span>
+                <span class="badge bg-success">12 Main OUT Lines</span>
+                <span class="badge bg-secondary" id="active-trains">0 Active Trains</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Track Visualization -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-project-diagram me-2"></i>Station Track Layout</h5>
+                </div>
+                <div class="card-body" style="background: #f8f9fa;">
+                    <div id="track-visualization" style="width: 100%; height: 600px; overflow-x: auto;">
+                        <!-- SVG Track Layout -->
+                        <svg width="1400" height="580" viewBox="0 0 1400 580" style="background: white; border-radius: 8px;">
+                            <!-- Grid lines for better visualization -->
+                            <defs>
+                                <pattern id="grid" width="50" height="50" patternUnits="userSpaceOnUse">
+                                    <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#e0e0e0" stroke-width="0.5"/>
+                                </pattern>
+                            </defs>
+                            <rect width="1400" height="580" fill="url(#grid)" />
+                            
+                            <!-- Main IN Lines (Left) -->
+                            <g id="main-in-lines">
+                                <rect x="20" y="20" width="200" height="540" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="10,5" rx="5"/>
+                                <text x="120" y="50" text-anchor="middle" font-size="14" font-weight="bold">MAIN IN LINES</text>
+                                
+                                <!-- Individual Main IN tracks -->
+                                <g id="main-in-1">
+                                    <line x1="40" y1="100" x2="200" y2="100" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="40" cy="100" r="8" fill="#28a745" />
+                                    <text x="60" y="95" font-size="12" fill="#333">MI1</text>
+                                </g>
+                                
+                                <g id="main-in-2">
+                                    <line x1="40" y1="150" x2="200" y2="150" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="40" cy="150" r="8" fill="#28a745" />
+                                    <text x="60" y="145" font-size="12" fill="#333">MI2</text>
+                                </g>
+                                
+                                <g id="main-in-3">
+                                    <line x1="40" y1="200" x2="200" y2="200" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="40" cy="200" r="8" fill="#28a745" />
+                                    <text x="60" y="195" font-size="12" fill="#333">MI3</text>
+                                </g>
+                                
+                                <g id="main-in-4">
+                                    <line x1="40" y1="250" x2="200" y2="250" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="40" cy="250" r="8" fill="#28a745" />
+                                    <text x="60" y="245" font-size="12" fill="#333">MI4</text>
+                                </g>
+                            </g>
+                            
+                            <!-- Platform Tracks (Middle) -->
+                            <g id="platform-tracks">
+                                <rect x="280" y="20" width="800" height="540" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="10,5" rx="5"/>
+                                <text x="680" y="50" text-anchor="middle" font-size="14" font-weight="bold">PLATFORMS</text>
+                                
+                                <!-- Platform tracks P1-P14 -->
+                                <g id="platform-1">
+                                    <line x1="300" y1="80" x2="1060" y2="80" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="75" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="95" font-size="11" fill="#333">P1</text>
+                                </g>
+                                
+                                <g id="platform-2">
+                                    <line x1="300" y1="110" x2="1060" y2="110" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="105" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="125" font-size="11" fill="#333">P2</text>
+                                </g>
+                                
+                                <g id="platform-3">
+                                    <line x1="300" y1="140" x2="1060" y2="140" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="135" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="155" font-size="11" fill="#333">P3</text>
+                                </g>
+                                
+                                <g id="platform-4">
+                                    <line x1="300" y1="170" x2="1060" y2="170" stroke="#dc3545" stroke-width="3" />
+                                    <rect x="600" y="165" width="80" height="10" fill="#dc3545" rx="2" />
+                                    <text x="320" y="185" font-size="11" fill="#333">P4</text>
+                                </g>
+                                
+                                <g id="platform-5">
+                                    <line x1="300" y1="200" x2="1060" y2="200" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="195" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="215" font-size="11" fill="#333">P5</text>
+                                </g>
+                                
+                                <g id="platform-6">
+                                    <line x1="300" y1="230" x2="1060" y2="230" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="225" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="245" font-size="11" fill="#333">P6</text>
+                                </g>
+                                
+                                <g id="platform-7">
+                                    <line x1="300" y1="260" x2="1060" y2="260" stroke="#fd7e14" stroke-width="3" />
+                                    <rect x="600" y="255" width="80" height="10" fill="#fd7e14" rx="2" />
+                                    <text x="320" y="275" font-size="11" fill="#333">P7</text>
+                                </g>
+                                
+                                <g id="platform-8">
+                                    <line x1="300" y1="290" x2="1060" y2="290" stroke="#dc3545" stroke-width="3" />
+                                    <rect x="600" y="285" width="80" height="10" fill="#dc3545" rx="2" />
+                                    <text x="320" y="305" font-size="11" fill="#333">P8</text>
+                                </g>
+                                
+                                <g id="platform-9">
+                                    <line x1="300" y1="320" x2="1060" y2="320" stroke="#dc3545" stroke-width="3" />
+                                    <rect x="600" y="315" width="80" height="10" fill="#dc3545" rx="2" />
+                                    <text x="320" y="335" font-size="11" fill="#333">P9</text>
+                                </g>
+                                
+                                <g id="platform-10">
+                                    <line x1="300" y1="350" x2="1060" y2="350" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="345" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="365" font-size="11" fill="#333">P10</text>
+                                </g>
+                                
+                                <g id="platform-11">
+                                    <line x1="300" y1="380" x2="1060" y2="380" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="375" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="395" font-size="11" fill="#333">P11</text>
+                                </g>
+                                
+                                <g id="platform-12">
+                                    <line x1="300" y1="410" x2="1060" y2="410" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="405" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="425" font-size="11" fill="#333">P12</text>
+                                </g>
+                                
+                                <g id="platform-13">
+                                    <line x1="300" y1="440" x2="1060" y2="440" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="435" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="455" font-size="11" fill="#333">P13</text>
+                                </g>
+                                
+                                <g id="platform-14">
+                                    <line x1="300" y1="470" x2="1060" y2="470" stroke="#ffc107" stroke-width="3" />
+                                    <rect x="600" y="465" width="80" height="10" fill="#ffc107" rx="2" />
+                                    <text x="320" y="485" font-size="11" fill="#333">P14</text>
+                                </g>
+                            </g>
+                            
+                            <!-- Connecting Lines (Switches/Points) -->
+                            <g id="switches" opacity="0.6">
+                                <!-- Main IN to Platform connections -->
+                                <path d="M 200 100 Q 250 100 300 80" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 200 100 Q 250 110 300 110" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 200 100 Q 250 140 300 170" stroke="#666" stroke-width="2" fill="none" />
+                                
+                                <path d="M 200 150 Q 250 150 300 140" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 200 150 Q 250 180 300 200" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 200 150 Q 250 210 300 260" stroke="#666" stroke-width="2" fill="none" />
+                                
+                                <path d="M 200 200 Q 250 200 300 230" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 200 200 Q 250 250 300 290" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 200 200 Q 250 300 300 350" stroke="#666" stroke-width="2" fill="none" />
+                                
+                                <path d="M 200 250 Q 250 280 300 320" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 200 250 Q 250 350 300 410" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 200 250 Q 250 400 300 470" stroke="#666" stroke-width="2" fill="none" />
+                                
+                                <!-- Platform to Main OUT connections -->
+                                <path d="M 1060 80 Q 1110 80 1160 100" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 110 Q 1110 110 1160 130" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 140 Q 1110 140 1160 160" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 170 Q 1110 170 1160 190" stroke="#666" stroke-width="2" fill="none" />
+                                
+                                <path d="M 1060 230 Q 1110 230 1160 220" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 260 Q 1110 260 1160 250" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 290 Q 1110 290 1160 280" stroke="#666" stroke-width="2" fill="none" />
+                                
+                                <path d="M 1060 350 Q 1110 350 1160 340" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 380 Q 1110 380 1160 370" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 410 Q 1110 410 1160 400" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 440 Q 1110 440 1160 430" stroke="#666" stroke-width="2" fill="none" />
+                                <path d="M 1060 470 Q 1110 470 1160 460" stroke="#666" stroke-width="2" fill="none" />
+                            </g>
+                            
+                            <!-- Main OUT Lines (Right) -->
+                            <g id="main-out-lines">
+                                <rect x="1140" y="20" width="240" height="540" fill="none" stroke="#333" stroke-width="2" stroke-dasharray="10,5" rx="5"/>
+                                <text x="1260" y="50" text-anchor="middle" font-size="14" font-weight="bold">MAIN OUT LINES</text>
+                                
+                                <!-- Individual Main OUT tracks (12 tracks) -->
+                                <g id="main-out-1">
+                                    <line x1="1160" y1="100" x2="1360" y2="100" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="100" r="8" fill="#28a745" />
+                                    <text x="1320" y="95" font-size="12" fill="#333">MO1</text>
+                                </g>
+                                
+                                <g id="main-out-2">
+                                    <line x1="1160" y1="130" x2="1360" y2="130" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="130" r="8" fill="#28a745" />
+                                    <text x="1320" y="125" font-size="12" fill="#333">MO2</text>
+                                </g>
+                                
+                                <g id="main-out-3">
+                                    <line x1="1160" y1="160" x2="1360" y2="160" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="160" r="8" fill="#28a745" />
+                                    <text x="1320" y="155" font-size="12" fill="#333">MO3</text>
+                                </g>
+                                
+                                <g id="main-out-4">
+                                    <line x1="1160" y1="190" x2="1360" y2="190" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="190" r="8" fill="#28a745" />
+                                    <text x="1320" y="185" font-size="12" fill="#333">MO4</text>
+                                </g>
+                                
+                                <g id="main-out-5">
+                                    <line x1="1160" y1="220" x2="1360" y2="220" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="220" r="8" fill="#28a745" />
+                                    <text x="1320" y="215" font-size="12" fill="#333">MO5</text>
+                                </g>
+                                
+                                <g id="main-out-6">
+                                    <line x1="1160" y1="250" x2="1360" y2="250" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="250" r="8" fill="#28a745" />
+                                    <text x="1320" y="245" font-size="12" fill="#333">MO6</text>
+                                </g>
+                                
+                                <g id="main-out-7">
+                                    <line x1="1160" y1="280" x2="1360" y2="280" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="280" r="8" fill="#28a745" />
+                                    <text x="1320" y="275" font-size="12" fill="#333">MO7</text>
+                                </g>
+                                
+                                <g id="main-out-8">
+                                    <line x1="1160" y1="310" x2="1360" y2="310" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="310" r="8" fill="#28a745" />
+                                    <text x="1320" y="305" font-size="12" fill="#333">MO8</text>
+                                </g>
+                                
+                                <g id="main-out-9">
+                                    <line x1="1160" y1="340" x2="1360" y2="340" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="340" r="8" fill="#28a745" />
+                                    <text x="1320" y="335" font-size="12" fill="#333">MO9</text>
+                                </g>
+                                
+                                <g id="main-out-10">
+                                    <line x1="1160" y1="370" x2="1360" y2="370" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="370" r="8" fill="#28a745" />
+                                    <text x="1320" y="365" font-size="12" fill="#333">MO10</text>
+                                </g>
+                                
+                                <g id="main-out-11">
+                                    <line x1="1160" y1="400" x2="1360" y2="400" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="400" r="8" fill="#28a745" />
+                                    <text x="1320" y="395" font-size="12" fill="#333">MO11</text>
+                                </g>
+                                
+                                <g id="main-out-12">
+                                    <line x1="1160" y1="430" x2="1360" y2="430" stroke="#28a745" stroke-width="4" />
+                                    <circle cx="1360" cy="430" r="8" fill="#28a745" />
+                                    <text x="1320" y="425" font-size="12" fill="#333">MO12</text>
+                                </g>
+                            </g>
+                            
+                            <!-- Train representations will be added dynamically here -->
+                            <g id="active-trains">
+                                <!-- Trains will be rendered here -->
+                            </g>
+                        </svg>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Control Panel + AI Recommendation (top row) -->
+    <div class="row mb-3">
+        <!-- Left: Train Control Panel with dropdowns -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-gamepad me-2"></i>Train Control Panel</h5>
+                    <small class="text-light">4 Main IN • 14 Platforms • 12 Main OUT</small>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label class="form-label">Train ID</label>
+                        <input type="text" class="form-control" id="train-id-input" placeholder="e.g., EXP001">
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Train Type</label>
+                            <select class="form-control" id="train-type-input">
+                                <option value="express">Express</option>
+                                <option value="passenger">Passenger</option>
+                                <option value="local">Local</option>
+                                <option value="goods">Goods</option>
+                                <option value="freight">Freight</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Priority (1-5)</label>
+                            <input type="number" class="form-control" id="priority-input" min="1" max="5" value="3">
+                        </div>
+                    </div>
+
+                    <!-- Preferred track selections -->
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Preferred Main IN</label>
+                            <select id="pref-main-in" class="form-select">
+                                <option value="auto" selected>Auto (AI)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Preferred Platform</label>
+                            <select id="pref-platform" class="form-select">
+                                <option value="auto" selected>Auto (AI)</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Preferred Main OUT</label>
+                            <select id="pref-main-out" class="form-select">
+                                <option value="auto" selected>Auto (AI)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <button class="btn btn-outline-primary" onclick="getAIRecommendation()">
+                            <i class="fas fa-magic me-2"></i>AI Recommend
+                        </button>
+                        <button class="btn btn-primary" onclick="addTrainToSimulation()">
+                            <i class="fas fa-plus me-2"></i>Add Train to Station
+                        </button>
+                        <button class="btn btn-warning ms-auto" onclick="clearSimulation()">
+                            <i class="fas fa-redo me-2"></i>Clear All
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: AI Recommendation card -->
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-robot me-2"></i>AI Recommendation</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info mb-3" id="ai-recommendation-text">
+                        Provide Train Type and click "AI Recommend" to get suggested Main IN, Platform and Main OUT.
+                    </div>
+                    <div class="d-flex justify-content-center align-items-center gap-3">
+                        <div class="text-center">
+                            <div class="badge bg-info fs-6 p-2" id="ai-mi">MI-?</div>
+                            <div class="small text-muted">Main IN</div>
+                        </div>
+                        <i class="fas fa-arrow-right text-muted"></i>
+                        <div class="text-center">
+                            <div class="badge bg-warning text-dark fs-6 p-2" id="ai-p">P?</div>
+                            <div class="small text-muted">Platform</div>
+                        </div>
+                        <i class="fas fa-arrow-right text-muted"></i>
+                        <div class="text-center">
+                            <div class="badge bg-success fs-6 p-2" id="ai-mo">MO-?</div>
+                            <div class="small text-muted">Main OUT</div>
+                        </div>
+                    </div>
+                    <div class="text-end mt-3">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="applyAIToControls()">
+                            <i class="fas fa-check me-1"></i>Apply to Controls
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Active Trains moved downward -->
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h5 class="mb-0"><i class="fas fa-list me-2"></i>Active Trains</h5>
+                </div>
+                <div class="card-body" style="max-height: 260px; overflow-y: auto;">
+                    <div id="active-trains-list">
+                        <p class="text-muted mb-0">No active trains in the station</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Status Panel -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-secondary text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Track Utilization Status</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-4">
+                            <h6>Main IN Lines</h6>
+                            <div id="main-in-status">
+                                <!-- Will be populated dynamically -->
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Platform Occupancy</h6>
+                            <div id="platform-status">
+                                <!-- Will be populated dynamically -->
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <h6>Main OUT Lines</h6>
+                            <div id="main-out-status">
+                                <!-- Will be populated dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Station configuration
+const STATION = {
+    mainIn: 4,
+    platforms: 14,
+    mainOut: 12
+};
+
+// Track occupancy state
+let trackState = {
+    mainIn: Array(4).fill(null),
+    platforms: Array(14).fill(null),
+    mainOut: Array(12).fill(null)
+};
+
+// Active trains
+let activeTrains = new Map();
+let trainCounter = 0;
+
+// Initialize the simulation
+function initializeSimulation() {
+    // Populate dropdowns
+    populateTrackDropdowns();
+    updateStatusDisplay();
+    updateActiveTrainsList();
+}
+
+function populateTrackDropdowns() {
+    const mainInSel = document.getElementById('pref-main-in');
+    const platformSel = document.getElementById('pref-platform');
+    const mainOutSel = document.getElementById('pref-main-out');
+    if (!mainInSel || !platformSel || !mainOutSel) return;
+
+    for (let i = 0; i < STATION.mainIn; i++) {
+        const opt = new Option(`MI-${i+1}`, i.toString());
+        mainInSel.add(opt);
+    }
+    for (let i = 0; i < STATION.platforms; i++) {
+        const opt = new Option(`P${i+1}`, i.toString());
+        platformSel.add(opt);
+    }
+    for (let i = 0; i < STATION.mainOut; i++) {
+        const opt = new Option(`MO-${i+1}`, i.toString());
+        mainOutSel.add(opt);
+    }
+}
+
+// Add train to simulation
+async function addTrainToSimulation() {
+    const trainId = document.getElementById('train-id-input').value || `TR${String(++trainCounter).padStart(3, '0')}`;
+    const trainType = document.getElementById('train-type-input').value;
+    const priority = parseInt(document.getElementById('priority-input').value);
+
+    const prefMainInVal = document.getElementById('pref-main-in').value;
+    const prefPlatformVal = document.getElementById('pref-platform').value;
+    const prefMainOutVal = document.getElementById('pref-main-out').value;
+
+    const preferences = {
+        mainIn: prefMainInVal === 'auto' ? null : parseInt(prefMainInVal),
+        platform: prefPlatformVal === 'auto' ? null : parseInt(prefPlatformVal),
+        mainOut: prefMainOutVal === 'auto' ? null : parseInt(prefMainOutVal)
+    };
+    
+    // Check if train already exists
+    if (activeTrains.has(trainId)) {
+        alert(`Train ${trainId} is already in the station!`);
+        return;
+    }
+    
+    // Allocate tracks for the train honoring preferences
+    const allocation = allocateWithPreferences(trainType, priority, preferences);
+    
+    if (!allocation.success) {
+        alert(`Cannot add train ${trainId}: ${allocation.message}`);
+        return;
+    }
+    
+    // Add train to active list
+    activeTrains.set(trainId, {
+        id: trainId,
+        type: trainType,
+        priority: priority,
+        allocation: allocation,
+        entryTime: new Date()
+    });
+    
+    // Update visual representation
+    renderTrain(trainId, allocation);
+    updateStatusDisplay();
+    updateActiveTrainsList();
+    
+    // Clear input
+    document.getElementById('train-id-input').value = '';
+}
+
+// Utility: choose the first available index from arr length
+function firstAvailable(arrLength, occupiedArr) {
+    for (let i = 0; i < arrLength; i++) {
+        if (occupiedArr[i] === null) return i;
+    }
+    return -1;
+}
+
+// Choose platform honoring train type
+function choosePlatformForType(trainType) {
+    const preferred = (trainType === 'goods' || trainType === 'freight') ? [7,8,9,10,11,12,13] : [0,1,2,3,4,5,6];
+    for (let p of preferred) {
+        if (p < STATION.platforms && trackState.platforms[p] === null) return p;
+    }
+    return firstAvailable(STATION.platforms, trackState.platforms);
+}
+
+// Allocate respecting optional preferences
+function allocateWithPreferences(trainType, priority, preferences) {
+    // Main IN
+    let mainInTrack = preferences.mainIn != null ? preferences.mainIn : firstAvailable(STATION.mainIn, trackState.mainIn);
+    if (mainInTrack === -1 || trackState.mainIn[mainInTrack] !== null) {
+        return { success: false, message: 'No Main IN track available' };
+    }
+
+    // Platform
+    let platformTrack = preferences.platform != null ? preferences.platform : choosePlatformForType(trainType);
+    if (platformTrack === -1 || trackState.platforms[platformTrack] !== null) {
+        return { success: false, message: 'No Platform available' };
+    }
+
+    // Main OUT
+    let mainOutTrack = preferences.mainOut != null ? preferences.mainOut : firstAvailable(STATION.mainOut, trackState.mainOut);
+    if (mainOutTrack === -1 || trackState.mainOut[mainOutTrack] !== null) {
+        return { success: false, message: 'No Main OUT track available' };
+    }
+
+    // Update track state
+    const tempTrainId = document.getElementById('train-id-input').value || `TR${String(trainCounter+1).padStart(3,'0')}`;
+    trackState.mainIn[mainInTrack] = tempTrainId;
+    trackState.platforms[platformTrack] = tempTrainId;
+    trackState.mainOut[mainOutTrack] = tempTrainId;
+
+    return {
+        success: true,
+        mainIn: mainInTrack,
+        platform: platformTrack,
+        mainOut: mainOutTrack
+    };
+}
+
+// Backward-compatible auto allocation
+function allocateTracks(trainId, trainType, priority) {
+    return allocateWithPreferences(trainType, priority, { mainIn: null, platform: null, mainOut: null });
+}
+
+// Render train on the visual display
+function renderTrain(trainId, allocation) {
+    const svg = document.querySelector('#active-trains');
+    
+    // Create train representation
+    const trainGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+    trainGroup.setAttribute('id', `train-${trainId}`);
+    
+    // Add train on Main IN track
+    const mainInY = 100 + (allocation.mainIn * 50);
+    const mainInRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    mainInRect.setAttribute('x', '120');
+    mainInRect.setAttribute('y', mainInY - 10);
+    mainInRect.setAttribute('width', '60');
+    mainInRect.setAttribute('height', '20');
+    mainInRect.setAttribute('fill', '#007bff');
+    mainInRect.setAttribute('rx', '3');
+    trainGroup.appendChild(mainInRect);
+    
+    // Add train on Platform
+    const platformY = 80 + (allocation.platform * 30);
+    const platformRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+    platformRect.setAttribute('x', '500');
+    platformRect.setAttribute('y', platformY - 10);
+    platformRect.setAttribute('width', '280');
+    platformRect.setAttribute('height', '20');
+    platformRect.setAttribute('fill', '#dc3545');
+    platformRect.setAttribute('rx', '3');
+    trainGroup.appendChild(platformRect);
+    
+    // Add train ID text on platform
+    const trainText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    trainText.setAttribute('x', '640');
+    trainText.setAttribute('y', platformY + 3);
+    trainText.setAttribute('text-anchor', 'middle');
+    trainText.setAttribute('fill', 'white');
+    trainText.setAttribute('font-size', '11');
+    trainText.setAttribute('font-weight', 'bold');
+    trainText.textContent = trainId;
+    trainGroup.appendChild(trainText);
+    
+    // Highlight allocated tracks
+    document.querySelector(`#platform-${allocation.platform + 1} line`).style.stroke = '#dc3545';
+    document.querySelector(`#main-in-${allocation.mainIn + 1} line`).style.strokeWidth = '6';
+    document.querySelector(`#main-out-${allocation.mainOut + 1} line`).style.strokeWidth = '6';
+    
+    svg.appendChild(trainGroup);
+}
+
+// AI Recommendation helper
+function getAIRecommendation() {
+    const t = document.getElementById('train-type-input').value;
+    const mi = firstAvailable(STATION.mainIn, trackState.mainIn);
+    const p = choosePlatformForType(t);
+    const mo = firstAvailable(STATION.mainOut, trackState.mainOut);
+
+    if (mi === -1 || p === -1 || mo === -1) {
+        document.getElementById('ai-recommendation-text').className = 'alert alert-warning';
+        document.getElementById('ai-recommendation-text').innerText = 'No complete path available at the moment.';
+    } else {
+        document.getElementById('ai-recommendation-text').className = 'alert alert-success';
+        document.getElementById('ai-recommendation-text').innerText = 'AI suggests the route shown below. You can apply it to the controls.';
+    }
+    document.getElementById('ai-mi').innerText = mi === -1 ? 'MI-?' : `MI-${mi+1}`;
+    document.getElementById('ai-p').innerText = p === -1 ? 'P?' : `P${p+1}`;
+    document.getElementById('ai-mo').innerText = mo === -1 ? 'MO-?' : `MO-${mo+1}`;
+
+    // Store on card dataset to allow apply
+    const card = document.getElementById('ai-recommendation-text');
+    card.dataset.mi = mi;
+    card.dataset.p = p;
+    card.dataset.mo = mo;
+}
+
+function applyAIToControls() {
+    const card = document.getElementById('ai-recommendation-text');
+    const mi = parseInt(card.dataset.mi);
+    const p = parseInt(card.dataset.p);
+    const mo = parseInt(card.dataset.mo);
+    if (!isNaN(mi)) document.getElementById('pref-main-in').value = isNaN(mi) ? 'auto' : String(mi);
+    if (!isNaN(p)) document.getElementById('pref-platform').value = isNaN(p) ? 'auto' : String(p);
+    if (!isNaN(mo)) document.getElementById('pref-main-out').value = isNaN(mo) ? 'auto' : String(mo);
+}
+
+// Update status display
+function updateStatusDisplay() {
+    // Update active trains count
+    document.getElementById('active-trains').textContent = `${activeTrains.size} Active Trains`;
+    
+    // Main IN status
+    let mainInHtml = '<div class="progress mb-2">';
+    const mainInUsed = trackState.mainIn.filter(t => t !== null).length;
+    const mainInPercent = (mainInUsed / STATION.mainIn) * 100;
+    mainInHtml += `<div class="progress-bar bg-info" style="width: ${mainInPercent}%">${mainInUsed}/${STATION.mainIn}</div>`;
+    mainInHtml += '</div>';
+    for (let i = 0; i < STATION.mainIn; i++) {
+        const status = trackState.mainIn[i] ? 'danger' : 'success';
+        const icon = trackState.mainIn[i] ? 'times' : 'check';
+        mainInHtml += `<span class="badge bg-${status} me-1">MI${i+1} <i class="fas fa-${icon}"></i></span>`;
+    }
+    document.getElementById('main-in-status').innerHTML = mainInHtml;
+    
+    // Platform status
+    let platformHtml = '<div class="progress mb-2">';
+    const platformUsed = trackState.platforms.filter(t => t !== null).length;
+    const platformPercent = (platformUsed / STATION.platforms) * 100;
+    platformHtml += `<div class="progress-bar bg-warning" style="width: ${platformPercent}%">${platformUsed}/${STATION.platforms}</div>`;
+    platformHtml += '</div>';
+    platformHtml += '<div class="d-flex flex-wrap gap-1">';
+    for (let i = 0; i < STATION.platforms; i++) {
+        const status = trackState.platforms[i] ? 'danger' : 'success';
+        platformHtml += `<span class="badge bg-${status}">P${i+1}</span>`;
+    }
+    platformHtml += '</div>';
+    document.getElementById('platform-status').innerHTML = platformHtml;
+    
+    // Main OUT status
+    let mainOutHtml = '<div class="progress mb-2">';
+    const mainOutUsed = trackState.mainOut.filter(t => t !== null).length;
+    const mainOutPercent = (mainOutUsed / STATION.mainOut) * 100;
+    mainOutHtml += `<div class="progress-bar bg-success" style="width: ${mainOutPercent}%">${mainOutUsed}/${STATION.mainOut}</div>`;
+    mainOutHtml += '</div>';
+    mainOutHtml += '<div class="d-flex flex-wrap gap-1">';
+    for (let i = 0; i < STATION.mainOut; i++) {
+        const status = trackState.mainOut[i] ? 'danger' : 'success';
+        mainOutHtml += `<span class="badge bg-${status}">MO${i+1}</span>`;
+    }
+    mainOutHtml += '</div>';
+    document.getElementById('main-out-status').innerHTML = mainOutHtml;
+}
+
+// Update active trains list
+function updateActiveTrainsList() {
+    const listDiv = document.getElementById('active-trains-list');
+    
+    if (activeTrains.size === 0) {
+        listDiv.innerHTML = '<p class="text-muted">No active trains in the station</p>';
+        return;
+    }
+    
+    let html = '<div class="list-group">';
+    activeTrains.forEach((train, id) => {
+        const timeSinceEntry = Math.floor((new Date() - train.entryTime) / 60000);
+        html += `
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>${id}</strong>
+                        <span class="badge bg-secondary ms-2">${train.type}</span>
+                        <span class="badge bg-primary ms-1">P${train.priority}</span>
+                    </div>
+                    <div>
+                        <span class="badge bg-info">MI${train.allocation.mainIn + 1}</span>
+                        <span class="badge bg-warning text-dark">P${train.allocation.platform + 1}</span>
+                        <span class="badge bg-success">MO${train.allocation.mainOut + 1}</span>
+                        <button class="btn btn-sm btn-danger ms-2" onclick="removeTrain('${id}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+                <small class="text-muted">Entry: ${timeSinceEntry} min ago</small>
+            </div>
+        `;
+    });
+    html += '</div>';
+    listDiv.innerHTML = html;
+}
+
+// Remove train from simulation
+function removeTrain(trainId) {
+    const train = activeTrains.get(trainId);
+    if (!train) return;
+    
+    // Clear track allocations
+    trackState.mainIn[train.allocation.mainIn] = null;
+    trackState.platforms[train.allocation.platform] = null;
+    trackState.mainOut[train.allocation.mainOut] = null;
+    
+    // Remove visual representation
+    const trainElement = document.getElementById(`train-${trainId}`);
+    if (trainElement) {
+        trainElement.remove();
+    }
+    
+    // Reset track highlighting
+    document.querySelector(`#platform-${train.allocation.platform + 1} line`).style.stroke = '#ffc107';
+    document.querySelector(`#main-in-${train.allocation.mainIn + 1} line`).style.strokeWidth = '4';
+    document.querySelector(`#main-out-${train.allocation.mainOut + 1} line`).style.strokeWidth = '4';
+    
+    // Remove from active trains
+    activeTrains.delete(trainId);
+    
+    // Update displays
+    updateStatusDisplay();
+    updateActiveTrainsList();
+}
+
+// Clear all trains
+function clearSimulation() {
+    activeTrains.forEach((train, id) => {
+        removeTrain(id);
+    });
+    trainCounter = 0;
+}
+
+// Auto-update every 30 seconds
+setInterval(() => {
+    updateActiveTrainsList();
+}, 30000);
+
+// Initialize on page load
+document.addEventListener('DOMContentLoaded', initializeSimulation);
+</script>
+{% endblock %}

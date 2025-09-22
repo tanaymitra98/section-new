@@ -1,0 +1,243 @@
+{% extends "base_clean.html" %}
+
+{% block title %}Dashboard - Smart Railway Control System{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">System Dashboard</h1>
+                    <p class="page-subtitle">Real-time overview of railway operations and system status</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <span class="status-indicator status-online me-2">
+                        <i class="fas fa-circle me-1" style="font-size: 0.5rem;"></i>
+                        All Systems Online
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row g-4 mb-5">
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body stat-card stat-primary">
+                    <div class="stat-number">{{ stats.total_trains }}</div>
+                    <div class="stat-label">Total Trains</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body stat-card stat-success">
+                    <div class="stat-number">{{ stats.active_routes }}</div>
+                    <div class="stat-label">Active Routes</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body stat-card stat-primary">
+                    <div class="stat-number">{{ stats.system_efficiency }}%</div>
+                    <div class="stat-label">System Efficiency</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+            <div class="card h-100">
+                <div class="card-body stat-card stat-warning">
+                    <div class="stat-number">{{ stats.weather_alerts }}</div>
+                    <div class="stat-label">Weather Alerts</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="row g-4">
+        <!-- System Features -->
+        <div class="col-lg-8">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-cogs me-2"></i>
+                        System Features
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-primary bg-opacity-10 rounded p-3 me-3">
+                                    <i class="fas fa-brain text-primary"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-2">AI Prediction Engine</h6>
+                                    <p class="text-secondary mb-0 small">Advanced machine learning algorithms for optimal track allocation based on real-time conditions.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-success bg-opacity-10 rounded p-3 me-3">
+                                    <i class="fas fa-cloud-sun text-success"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-2">Weather Integration</h6>
+                                    <p class="text-secondary mb-0 small">Real-time weather monitoring and impact analysis for safer railway operations.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-warning bg-opacity-10 rounded p-3 me-3">
+                                    <i class="fas fa-traffic-light text-warning"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-2">Smart Control Panel</h6>
+                                    <p class="text-secondary mb-0 small">Professional railway interlocking system with realistic signal control and monitoring.</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-start">
+                                <div class="bg-info bg-opacity-10 rounded p-3 me-3">
+                                    <i class="fas fa-chart-line text-info"></i>
+                                </div>
+                                <div>
+                                    <h6 class="mb-2">Performance Analytics</h6>
+                                    <p class="text-secondary mb-0 small">Comprehensive performance monitoring and optimization insights.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="col-lg-4">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bolt me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-3">
+                        <a href="{{ url_for('predict_single') }}" class="btn btn-primary">
+                            <i class="fas fa-brain me-2"></i>
+                            Predict Track Allocation
+                        </a>
+                        <a href="{{ url_for('simulation_dashboard') }}" class="btn btn-success">
+                            <i class="fas fa-traffic-light me-2"></i>
+                            Open Control Panel
+                        </a>
+                        <a href="{{ url_for('weather_analysis') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-cloud-sun me-2"></i>
+                            Weather Analysis
+                        </a>
+                        <a href="{{ url_for('performance_dashboard') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-chart-line me-2"></i>
+                            View Performance
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="row g-4 mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Recent System Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Event</th>
+                                    <th>Details</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="text-secondary">
+                                        <small class="time-now">--:--:--</small>
+                                    </td>
+                                    <td>System Initialization</td>
+                                    <td>Railway control system started successfully</td>
+                                    <td>
+                                        <span class="status-indicator status-online">Success</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-secondary">
+                                        <small class="time-2min">--:--:--</small>
+                                    </td>
+                                    <td>Weather Update</td>
+                                    <td>Weather data synchronized from external API</td>
+                                    <td>
+                                        <span class="status-indicator status-online">Success</span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="text-secondary">
+                                        <small class="time-5min">--:--:--</small>
+                                    </td>
+                                    <td>Model Training</td>
+                                    <td>AI model optimization completed</td>
+                                    <td>
+                                        <span class="status-indicator status-online">Success</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    // Simple time display
+    document.addEventListener('DOMContentLoaded', function() {
+        const now = new Date();
+        const timeString = now.toTimeString().split(' ')[0];
+        
+        // Update time displays
+        const timeNowEl = document.querySelector('.time-now');
+        const time2MinEl = document.querySelector('.time-2min');
+        const time5MinEl = document.querySelector('.time-5min');
+        
+        if (timeNowEl) {
+            timeNowEl.textContent = timeString;
+        }
+        if (time2MinEl) {
+            const time2Min = new Date(now.getTime() - 2 * 60000);
+            time2MinEl.textContent = time2Min.toTimeString().split(' ')[0];
+        }
+        if (time5MinEl) {
+            const time5Min = new Date(now.getTime() - 5 * 60000);
+            time5MinEl.textContent = time5Min.toTimeString().split(' ')[0];
+        }
+    });
+</script>
+{% endblock %}

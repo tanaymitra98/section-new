@@ -1,0 +1,38 @@
+{% extends "base_clean.html" %}
+
+{% block title %}Weather Analysis - Smart Railway Control System{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="page-header">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <h1 class="page-title">Weather Analysis</h1>
+                    <p class="page-subtitle">Monitor weather conditions and their impact on railway operations</p>
+                </div>
+                <div class="col-lg-4 text-lg-end">
+                    <span class="status-indicator status-online">
+                        <i class="fas fa-cloud-sun me-1" style="font-size: 0.5rem;"></i>
+                        Weather Data Active
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">
+                <i class="fas fa-info-circle me-2"></i>
+                Weather Analysis Feature
+            </h5>
+        </div>
+        <div class="card-body text-center py-5">
+            <i class="fas fa-cloud-sun fa-5x text-primary mb-4"></i>
+            <h3>Weather Integration Coming Soon</h3>
+            <p class="text-secondary">Advanced weather monitoring and impact analysis for railway operations is currently under development.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

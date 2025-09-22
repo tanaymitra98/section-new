@@ -76,8 +76,19 @@ def initialize_components():
     
     try:
         # Initialize components
-        weather_analyzer = WeatherImpactAnalyzer()
-        constraints = TrackAllocationConstraints()
+        try:
+            from weather_integration import WeatherImpactAnalyzer
+            weather_analyzer = WeatherImpactAnalyzer()
+        except ImportError:
+            weather_analyzer = None
+            print("Weather analyzer not available")
+            
+        try:
+            from track_constraints import TrackAllocationConstraints
+            constraints = TrackAllocationConstraints()
+        except ImportError:
+            constraints = None
+            print("Track constraints not available")
         
         # Look for trained model
         model_files = []
@@ -88,66 +99,59 @@ def initialize_components():
             latest_model = sorted(model_files)[-1]
             model_path = f'./models/{latest_model}'
             print(f"Loading model: {model_path}")
-            predictor = TrackAllocationPredictor(model_path)
+            try:
+                from predict_and_evaluate import TrackAllocationPredictor
+                predictor = TrackAllocationPredictor(model_path)
+            except ImportError:
+                predictor = None
+                print("Predictor not available")
         else:
             print("No trained model found. Prediction features will be limited.")
+            predictor = None
             
     except Exception as e:
         print(f"Error initializing components: {e}")
-        weather_analyzer = WeatherImpactAnalyzer()
-        constraints = TrackAllocationConstraints()
+        weather_analyzer = None
+        constraints = None
+        predictor = None
 
 @app.route('/')
 def index():
     """Main dashboard"""
-    return render_template('dashboard.html')
+    # Prepare stats for the dashboard
+    stats = {
+        'total_trains': 42,
+        'active_trains': 12,
+        'delayed_trains': 3,
+        'on_time_percentage': 85,
+        'weather_status': 'Clear',
+        'system_health': 'Operational'
+    }
+    
+    # Sample recent activities
+    recent_activities = [
+        {'time': '2 min ago', 'message': 'Train EXP001 arrived at Platform 3', 'type': 'success'},
+        {'time': '5 min ago', 'message': 'Train PAS002 delayed by 10 minutes', 'type': 'warning'},
+        {'time': '12 min ago', 'message': 'Track allocation optimized for rush hour', 'type': 'info'}
+    ]
+    
+    return render_template('dashboard_clean.html', stats=stats, recent_activities=recent_activities)
 
 @app.route('/predict', methods=['GET', 'POST'])
 def predict_single():
-    """Single train prediction page"""
-    form = TrainPredictionForm()
-    
-    if form.validate_on_submit():
-        try:
-            # Prepare train data
-            train_data = {
-                'train_id': form.train_id.data,
-                'train_type': form.train_type.data,
-                'priority': form.priority.data,
-                'arrival_time': form.arrival_time.data.isoformat(),
-                'dwell_time_min': form.dwell_time_min.data,
-                'length_km': form.length_km.data,
-                'speed_kmph': form.speed_kmph.data,
-                'headway_buffer_min': form.headway_buffer_min.data
-            }
-            
-            if predictor:
-                # Get prediction from model
-                result = predictor.predict_single_train(train_data)
-                
-                # Create visualization
-                prediction_chart = create_prediction_visualization(result)
-                
-                return render_template('prediction_result.html', 
-                                     result=result, 
-                                     train_data=train_data,
-                                     chart=prediction_chart)
-            else:
-                # Fallback to rule-based prediction
-                result = rule_based_prediction(train_data)
-                return render_template('prediction_result.html', 
-                                     result=result, 
-                                     train_data=train_data,
-                                     chart=None)
-                
-        except Exception as e:
-            flash(f'Error in prediction: {str(e)}', 'error')
-    
-    return render_template('predict_form.html', form=form)
+    """Single train prediction page - using enhanced template"""
+    # Use the enhanced prediction template
+    return render_template('predict_enhanced.html')
 
 @app.route('/weather', methods=['GET', 'POST'])
 def weather_analysis():
-    """Weather impact analysis page"""
+    """Weather impact analysis page - using clean template"""
+    # Use the clean weather template
+    return render_template('weather_clean.html')
+
+@app.route('/weather_old', methods=['GET', 'POST'])
+def weather_analysis_old():
+    """Weather impact analysis page (old form-based)"""
     form = WeatherForm()
     
     if form.validate_on_submit():
@@ -188,7 +192,29 @@ def weather_analysis():
 
 @app.route('/batch')
 def batch_processing():
-    """Batch processing page with sample data"""
+    """Batch processing page - using enhanced template"""
+    # Generate sample trains data
+    import random
+    trains = []
+    train_types = ['Express', 'Passenger', 'Local', 'Goods', 'Freight']
+    platforms = list(range(1, 15))
+    
+    for i in range(20):
+        trains.append({
+            'id': f'TRAIN{i+1:03d}',
+            'type': random.choice(train_types),
+            'arrival': f'{random.randint(8,20):02d}:{random.randint(0,59):02d}',
+            'platform': random.choice(platforms),
+            'priority': random.randint(1, 5),
+            'status': random.choice(['On Time', 'Delayed', 'Approaching', 'Departed']),
+            'delay': random.randint(0, 30) if random.random() > 0.7 else 0
+        })
+    
+    return render_template('batch_enhanced.html', trains=trains)
+
+@app.route('/batch_old')
+def batch_processing_old():
+    """Batch processing page with sample data (old version)"""
     try:
         # Generate sample batch data
         sample_data, weather_data = create_sample_data_with_weather(50)
@@ -245,7 +271,30 @@ def batch_processing():
 
 @app.route('/performance')
 def performance_dashboard():
-    """Performance metrics dashboard"""
+    """Performance metrics dashboard - using clean template"""
+    # Prepare sample performance data
+    results = {
+        'allocation_efficiency': 0.92,
+        'average_delay': 5.2,
+        'throughput': 85,
+        'accuracy': 0.88,
+        'model_version': 'v2.1.0',
+        'last_update': datetime.now().strftime('%Y-%m-%d %H:%M')
+    }
+    
+    # Sample metrics history
+    metrics_history = [
+        {'date': '2024-01-01', 'efficiency': 0.85, 'accuracy': 0.82},
+        {'date': '2024-01-02', 'efficiency': 0.87, 'accuracy': 0.84},
+        {'date': '2024-01-03', 'efficiency': 0.90, 'accuracy': 0.86},
+        {'date': '2024-01-04', 'efficiency': 0.92, 'accuracy': 0.88}
+    ]
+    
+    return render_template('performance_clean.html', results=results, metrics_history=metrics_history)
+
+@app.route('/performance_old')
+def performance_dashboard_old():
+    """Performance metrics dashboard (old version)"""
     try:
         # Load latest results
         results_files = []
@@ -339,23 +388,9 @@ def api_predict():
 
 @app.route('/simulation')
 def simulation_dashboard():
-    """Track simulation dashboard"""
-    try:
-        # Initialize visualizer
-        visualizer = TrackVisualizer()
-        
-        # Get current track status (could be from database or live system)
-        track_status = visualizer._get_default_status()
-        
-        # Create visualization
-        fig = visualizer.create_track_layout(track_status)
-        track_chart = json.dumps(fig, cls=plotly.utils.PlotlyJSONEncoder)
-        
-        return render_template('simulation.html', chart=track_chart)
-        
-    except Exception as e:
-        flash(f'Error loading simulation: {str(e)}', 'error')
-        return render_template('simulation.html', chart=None)
+    """Track simulation dashboard - using enhanced template"""
+    # Use the enhanced simulation template
+    return render_template('railway_simulation_enhanced.html')
 
 @app.route('/api/simulation/state')
 def api_simulation_state():

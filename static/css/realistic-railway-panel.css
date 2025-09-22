@@ -1,0 +1,528 @@
+/* Realistic Railway Control Panel CSS */
+/* Based on real railway signaling control panels */
+
+body {
+    font-family: 'Courier New', monospace;
+    background: #0a0a0a;
+    color: #00ff00;
+    margin: 0;
+    padding: 0;
+}
+
+.railway-control-panel {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%);
+    border: 4px solid #333;
+    border-radius: 15px;
+    padding: 20px;
+    position: relative;
+    box-shadow: 
+        inset 0 0 50px rgba(0, 255, 0, 0.1),
+        0 0 30px rgba(0, 0, 0, 0.5);
+    overflow: hidden;
+    min-height: 800px;
+}
+
+.railway-control-panel::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+        radial-gradient(circle at 10% 20%, rgba(255, 0, 0, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 90% 80%, rgba(0, 255, 0, 0.05) 0%, transparent 50%),
+        radial-gradient(circle at 50% 50%, rgba(0, 100, 255, 0.03) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 1;
+}
+
+.panel-content {
+    position: relative;
+    z-index: 2;
+}
+
+/* Track Elements - More realistic */
+.track-section {
+    position: relative;
+    display: inline-block;
+    margin: 3px;
+}
+
+.track-line {
+    background: #333;
+    border: 2px solid #555;
+    position: relative;
+    transition: all 0.3s ease;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.5);
+}
+
+.track-line.horizontal {
+    height: 12px;
+    min-width: 120px;
+    border-radius: 6px;
+}
+
+.track-line.vertical {
+    width: 12px;
+    min-height: 120px;
+    border-radius: 6px;
+}
+
+/* Track Status Colors */
+.track-line.occupied {
+    background: #ff0000;
+    border-color: #ff3333;
+    box-shadow: 
+        0 0 15px #ff0000,
+        inset 0 0 5px rgba(255, 255, 255, 0.2);
+    animation: trackPulse 1.5s infinite;
+}
+
+.track-line.clear {
+    background: #00ff00;
+    border-color: #33ff33;
+    box-shadow: 
+        0 0 15px #00ff00,
+        inset 0 0 5px rgba(255, 255, 255, 0.2);
+}
+
+.track-line.approach {
+    background: #ffff00;
+    border-color: #ffff33;
+    box-shadow: 
+        0 0 15px #ffff00,
+        inset 0 0 5px rgba(255, 255, 255, 0.2);
+    animation: trackBlink 1s infinite;
+}
+
+.track-line.blocked {
+    background: #ff8800;
+    border-color: #ffaa33;
+    box-shadow: 
+        0 0 15px #ff8800,
+        inset 0 0 5px rgba(255, 255, 255, 0.2);
+}
+
+/* Signal Aspects - Realistic Railway Signals */
+.signal-post {
+    position: relative;
+    display: inline-block;
+    margin: 8px;
+    background: #222;
+    padding: 8px;
+    border-radius: 5px;
+    border: 2px solid #444;
+}
+
+.signal-mast {
+    width: 4px;
+    height: 30px;
+    background: #666;
+    margin: 0 auto 5px;
+    border-radius: 2px;
+}
+
+.signal-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.signal-light {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 3px solid #333;
+    margin: 1px;
+    display: block;
+    transition: all 0.2s ease;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+.signal-light.red.on {
+    background: radial-gradient(circle at 30% 30%, #ff6666, #cc0000);
+    border-color: #ff0000;
+    box-shadow: 
+        0 0 20px #ff0000,
+        inset 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+.signal-light.yellow.on {
+    background: radial-gradient(circle at 30% 30%, #ffff66, #cccc00);
+    border-color: #ffff00;
+    box-shadow: 
+        0 0 20px #ffff00,
+        inset 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+.signal-light.green.on {
+    background: radial-gradient(circle at 30% 30%, #66ff66, #00cc00);
+    border-color: #00ff00;
+    box-shadow: 
+        0 0 20px #00ff00,
+        inset 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+.signal-light.off {
+    background: #1a1a1a;
+    border-color: #333;
+    box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.8);
+}
+
+/* Control Buttons - Professional Style */
+.control-button {
+    background: linear-gradient(135deg, #333 0%, #555 50%, #333 100%);
+    border: 3px solid #666;
+    border-radius: 8px;
+    color: #fff;
+    padding: 10px 15px;
+    margin: 3px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    font-family: 'Courier New', monospace;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+    box-shadow: 
+        0 4px 8px rgba(0, 0, 0, 0.3),
+        inset 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.control-button:hover {
+    background: linear-gradient(135deg, #444 0%, #666 50%, #444 100%);
+    border-color: #888;
+    box-shadow: 
+        0 6px 12px rgba(0, 0, 0, 0.4),
+        inset 0 0 15px rgba(255, 255, 255, 0.2);
+    transform: translateY(-2px);
+}
+
+.control-button:active {
+    transform: translateY(1px);
+    box-shadow: 
+        0 2px 4px rgba(0, 0, 0, 0.4),
+        inset 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+.control-button.active {
+    background: linear-gradient(135deg, #006600 0%, #00aa00 50%, #006600 100%);
+    border-color: #00cc00;
+    color: #ffffff;
+    box-shadow: 
+        0 0 20px #00ff00,
+        inset 0 0 15px rgba(255, 255, 255, 0.2);
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+}
+
+.control-button.warning {
+    background: linear-gradient(135deg, #cc6600 0%, #ff8800 50%, #cc6600 100%);
+    border-color: #ffaa00;
+    box-shadow: 
+        0 0 20px #ffaa00,
+        inset 0 0 15px rgba(255, 255, 255, 0.2);
+}
+
+.control-button.danger {
+    background: linear-gradient(135deg, #cc0000 0%, #ff0000 50%, #cc0000 100%);
+    border-color: #ff0000;
+    box-shadow: 
+        0 0 20px #ff0000,
+        inset 0 0 15px rgba(255, 255, 255, 0.2);
+    animation: dangerPulse 2s infinite;
+}
+
+/* Status Indicators - LED Style */
+.status-indicator {
+    display: inline-block;
+    width: 25px;
+    height: 25px;
+    border-radius: 50%;
+    border: 3px solid #333;
+    margin: 5px;
+    position: relative;
+    transition: all 0.3s ease;
+    background: #1a1a1a;
+}
+
+.status-indicator::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #333;
+    transition: all 0.3s ease;
+}
+
+.status-indicator.active::before {
+    background: radial-gradient(circle at 30% 30%, #66ff66, #00cc00);
+    box-shadow: 
+        0 0 15px #00ff00,
+        inset 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+.status-indicator.warning::before {
+    background: radial-gradient(circle at 30% 30%, #ffff66, #cccc00);
+    box-shadow: 
+        0 0 15px #ffff00,
+        inset 0 0 3px rgba(255, 255, 255, 0.5);
+}
+
+.status-indicator.fault::before {
+    background: radial-gradient(circle at 30% 30%, #ff6666, #cc0000);
+    box-shadow: 
+        0 0 15px #ff0000,
+        inset 0 0 3px rgba(255, 255, 255, 0.5);
+    animation: faultBlink 1s infinite;
+}
+
+/* Route Display Board */
+.route-display-board {
+    background: #000;
+    border: 4px solid #333;
+    border-radius: 10px;
+    padding: 20px;
+    margin: 15px 0;
+    min-height: 400px;
+    position: relative;
+    box-shadow: 
+        inset 0 0 30px rgba(0, 0, 0, 0.8),
+        0 0 20px rgba(0, 0, 0, 0.5);
+}
+
+/* Track Layout Grid */
+.track-layout-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 10px;
+    padding: 20px;
+    background: #111;
+    border: 2px solid #333;
+    border-radius: 10px;
+    min-height: 400px;
+}
+
+.track-element {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+}
+
+/* Platform Indicators */
+.platform-indicator {
+    background: linear-gradient(135deg, #333 0%, #555 50%, #333 100%);
+    border: 2px solid #666;
+    border-radius: 8px;
+    padding: 8px 15px;
+    margin: 3px;
+    color: #00ff00;
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+    min-width: 80px;
+    box-shadow: 
+        0 0 10px rgba(0, 255, 0, 0.3),
+        inset 0 0 10px rgba(255, 255, 255, 0.1);
+}
+
+.platform-indicator.occupied {
+    color: #ff0000;
+    box-shadow: 
+        0 0 15px rgba(255, 0, 0, 0.5),
+        inset 0 0 10px rgba(255, 255, 255, 0.1);
+    animation: platformAlarm 1.5s infinite;
+}
+
+/* Train Indicators */
+.train-representation {
+    background: linear-gradient(135deg, #0066cc 0%, #0088ff 50%, #0066cc 100%);
+    border: 2px solid #00aaff;
+    border-radius: 6px;
+    color: #ffffff;
+    padding: 4px 10px;
+    font-size: 10px;
+    font-weight: bold;
+    display: inline-block;
+    margin: 2px;
+    position: relative;
+    box-shadow: 
+        0 0 15px #0066cc,
+        inset 0 0 10px rgba(255, 255, 255, 0.3);
+    animation: trainMove 3s linear infinite;
+}
+
+.train-representation::before {
+    content: '🚂';
+    margin-right: 5px;
+    font-size: 12px;
+}
+
+/* Control Sections */
+.control-section {
+    background: linear-gradient(135deg, #1a1a1a 0%, #2a2a2a 50%, #1a1a1a 100%);
+    border: 3px solid #444;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 15px 0;
+    position: relative;
+    box-shadow: 
+        0 0 20px rgba(0, 0, 0, 0.5),
+        inset 0 0 20px rgba(255, 255, 255, 0.05);
+}
+
+.control-section-title {
+    color: #00ff00;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    border-bottom: 2px solid #00ff00;
+    padding-bottom: 8px;
+    text-shadow: 0 0 10px rgba(0, 255, 0, 0.8);
+    background: linear-gradient(90deg, rgba(0, 255, 0, 0.1) 0%, transparent 100%);
+    padding-left: 10px;
+}
+
+.control-row {
+    display: flex;
+    align-items: center;
+    margin: 10px 0;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.control-label {
+    color: #cccccc;
+    font-size: 12px;
+    font-weight: bold;
+    margin-right: 15px;
+    min-width: 100px;
+    text-shadow: 0 0 5px rgba(255, 255, 255, 0.3);
+}
+
+/* Event Log Terminal */
+.event-log-terminal {
+    background: #000;
+    border: 3px solid #333;
+    border-radius: 8px;
+    padding: 15px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    line-height: 1.4;
+    color: #00ff00;
+    height: 200px;
+    overflow-y: auto;
+    box-shadow: 
+        inset 0 0 20px rgba(0, 0, 0, 0.8),
+        0 0 10px rgba(0, 0, 0, 0.5);
+}
+
+.event-log-terminal::-webkit-scrollbar {
+    width: 8px;
+}
+
+.event-log-terminal::-webkit-scrollbar-track {
+    background: #333;
+}
+
+.event-log-terminal::-webkit-scrollbar-thumb {
+    background: #00ff00;
+    border-radius: 4px;
+}
+
+/* Animations */
+@keyframes trackPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+@keyframes trackBlink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.3; }
+}
+
+@keyframes dangerPulse {
+    0%, 100% { box-shadow: 0 0 20px #ff0000; }
+    50% { box-shadow: 0 0 40px #ff0000, 0 0 60px #ff0000; }
+}
+
+@keyframes faultBlink {
+    0%, 50% { opacity: 1; }
+    51%, 100% { opacity: 0.3; }
+}
+
+@keyframes platformAlarm {
+    0%, 100% { 
+        box-shadow: 0 0 15px rgba(255, 0, 0, 0.5);
+        transform: scale(1);
+    }
+    50% { 
+        box-shadow: 0 0 30px rgba(255, 0, 0, 0.8);
+        transform: scale(1.05);
+    }
+}
+
+@keyframes trainMove {
+    0% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    100% { transform: translateX(-5px); }
+}
+
+/* Responsive Design */
+@media (max-width: 1400px) {
+    .track-layout-grid {
+        grid-template-columns: repeat(10, 1fr);
+        grid-template-rows: repeat(6, 1fr);
+    }
+}
+
+@media (max-width: 1200px) {
+    .track-layout-grid {
+        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: repeat(5, 1fr);
+    }
+    
+    .control-button {
+        padding: 8px 12px;
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 768px) {
+    .control-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .control-label {
+        min-width: auto;
+        margin-bottom: 5px;
+    }
+    
+    .track-layout-grid {
+        grid-template-columns: repeat(4, 1fr);
+        grid-template-rows: repeat(6, 1fr);
+    }
+}
+
+/* Print Styles for Documentation */
+@media print {
+    .railway-control-panel {
+        background: white !important;
+        color: black !important;
+        border: 2px solid black;
+    }
+    
+    .signal-light.red.on { background: #ccc !important; }
+    .signal-light.yellow.on { background: #ddd !important; }
+    .signal-light.green.on { background: #eee !important; }
+}
